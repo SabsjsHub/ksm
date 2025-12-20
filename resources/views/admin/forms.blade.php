@@ -188,7 +188,7 @@
     <!-- Table Card -->
     <div class="card border-0 shadow-sm">
         <div class="card-body p-0">
-            <div style="overflow-x: hidden;">
+            <div style="overflow-x: auto;">
                 <table class="table table-hover align-middle mb-0 modern-table">
                     <thead>
                         <tr>
@@ -235,7 +235,7 @@
                                     @endif
                                 </td>
                                 <td class="px-3 py-3 col-accommodation">
-                                    <span class="badge bg-info-soft text-info"><small>{{ $form->stay_arrangement }}</small></span>
+                                    <small class="text-dark fw-semibold">{{ $form->stay_arrangement }}</small>
                                 </td>
                                 <td class="px-3 py-3 col-dates">
                                     <div class="d-flex flex-column gap-1">

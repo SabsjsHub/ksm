@@ -336,6 +336,83 @@
       box-shadow: 0 4px 12px rgba(255, 255, 255, 0.2);
     }
 
+    /* ============ HEADER NAVIGATION ============ */
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-nav-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+      white-space: nowrap;
+    }
+
+    .header-nav-item:hover {
+      background: rgba(255, 255, 255, 0.25);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .header-nav-item i {
+      font-size: 16px;
+    }
+
+    .header-nav .dropdown-toggle::after {
+      margin-left: 6px;
+    }
+
+    .header-nav .dropdown-menu {
+      background: white;
+      border: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      border-radius: 10px;
+      padding: 8px;
+      margin-top: 8px;
+      min-width: 200px;
+    }
+
+    .header-nav .dropdown-item {
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+    }
+
+    .header-nav .dropdown-item:hover {
+      background: var(--muted-bg);
+      color: #667eea;
+      transform: translateX(4px);
+    }
+
+    .logout-btn {
+      background: rgba(239, 68, 68, 0.2) !important;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .logout-btn:hover {
+      background: rgba(239, 68, 68, 0.3) !important;
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
+
     /* ============ RESPONSIVE ============ */
     @media (max-width: 1000px){
       :root { --sidebar-w: 260px; }
@@ -369,7 +446,7 @@
 <body>
 
   <!-- SIDEBAR -->
-  <aside id="sidebar" class="sidebar" aria-label="Sidebar">
+  <aside id="sidebar" class="sidebar closed" aria-label="Sidebar">
     <div class="brand-compact">
       <img src="{{ asset('images/logo.png') }}" alt="logo">
       <div>
@@ -459,7 +536,7 @@
   </aside>
 
   <!-- MAIN -->
-  <div id="main" class="main">
+  <div id="main" class="main full">
 
     <!-- TOPBAR -->
     <header class="topbar">
@@ -469,6 +546,71 @@
         </button>
       </div>
       <h3 class="page-heading">Admin Dashboard</h3>
+      
+      <!-- Header Navigation Menu -->
+      <nav class="header-nav ms-auto d-none d-lg-flex align-items-center gap-2">
+        <!-- Dashboard -->
+        <a href="{{ route('admin.dashboard') }}" class="header-nav-item">
+          <i class="bi bi-grid-fill"></i>
+          <span>Dashboard</span>
+        </a>
+        
+        <!-- Registration -->
+        <a href="{{ url('/formsreport') }}" class="header-nav-item">
+          <i class="bi bi-person-badge"></i>
+          <span>Registration</span>
+        </a>
+        
+        <!-- Hotels Dropdown -->
+        <div class="dropdown">
+          <button class="header-nav-item dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-building"></i>
+            <span>Hotels</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="{{ url('/hotels/create') }}">
+              <i class="bi bi-plus-square me-2"></i>Add Hotel
+            </a></li>
+            <li><a class="dropdown-item" href="{{ url('/hotels') }}">
+              <i class="bi bi-eye me-2"></i>View Hotel
+            </a></li>
+          </ul>
+        </div>
+        
+        <!-- Reports Dropdown -->
+        <div class="dropdown">
+          <button class="header-nav-item dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-folder2-open"></i>
+            <span>Reports</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="{{ route('admin.feedback.index') }}">
+              <i class="bi bi-chat-dots text-warning me-2"></i>फीडबैक
+            </a></li>
+            <li><a class="dropdown-item" href="{{ route('select.hotel') }}">
+              <i class="bi bi-info-circle text-secondary me-2"></i>होटल जानकारी
+            </a></li>
+            <li><a class="dropdown-item" href="{{ route('rooms.export.all') }}">
+              <i class="bi bi-file-earmark-excel text-success me-2"></i>डाउनलोड एक्सेल
+            </a></li>
+            <li><a class="dropdown-item" href="{{ url('/admin/room-features-page') }}">
+              <i class="bi bi-door-closed text-primary me-2"></i>कमरे की सुविधाएं
+            </a></li>
+            <li><a class="dropdown-item" href="{{ route('admin.room.report') }}">
+              <i class="bi bi-clipboard-check text-success me-2"></i>रूम रिपोर्ट
+            </a></li>
+          </ul>
+        </div>
+        
+        <!-- Logout -->
+        <form method="POST" action="{{ route('logout') }}" class="d-inline">
+          @csrf
+          <button type="submit" class="header-nav-item logout-btn">
+            <i class="bi bi-box-arrow-right"></i>
+            <span>Logout</span>
+          </button>
+        </form>
+      </nav>
     </header>
 
     <!-- CONTENT -->
@@ -546,12 +688,9 @@
           main.classList.add('full');
           toggleIcon.classList.remove('bi-list');
           toggleIcon.classList.add('bi-x-lg');
-        } else {
-          sidebar.classList.remove('closed');
-          main.classList.remove('full');
-          toggleIcon.classList.remove('bi-x-lg');
-          toggleIcon.classList.add('bi-list');
         }
+        // Sidebar stays closed by default on larger screens too
+        // User can manually open it with toggle button
       }
       handleResize();
       window.addEventListener('resize', handleResize);
