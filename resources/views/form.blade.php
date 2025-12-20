@@ -326,8 +326,8 @@
                         </div>
 
                         <div class="col-md-3 mb-3">
-                            <label class="form-label">आधार कार्ड नंबर <span style="color: red;">*</span> </label>
-                            <input type="text" name="aadhar_number" class="form-control" maxlength="12" required>
+                            <label class="form-label">आधार कार्ड नंबर</label>
+                            <input type="text" name="aadhar_number" class="form-control" maxlength="12">
                         </div>
 
                         <div class="col-md-3 mb-3">
@@ -557,11 +557,22 @@
             $("input[name='stay_arrangement']").change(function () {
         if ($(this).val() === "SANGH KI VYAVASTA") {
             $(".travel-details").show();
-            $(".travel-details input").prop("disabled", false).attr("required", true);
+            $(".travel-details input").prop("disabled", false);
+            
+            // Add required only to specific fields that should always be required
+            $("input[name='check_in_date']").attr("required", true);
+            $("input[name='check_in_time']").attr("required", true);
+            $("input[name='check_out_date']").attr("required", true);
+            $("input[name='check_out_time']").attr("required", true);
+            $("select[name='travel_type']").attr("required", true);
+            
+            // train_number will be handled separately based on travel_type selection
+            
             $("#submitBtn").hide();
         } else {
             $(".travel-details").hide();
             $(".travel-details input").prop("disabled", true).removeAttr("required");
+            $(".travel-details select").removeAttr("required");
             $("#submitBtn").show();
         }
     });
@@ -725,6 +736,11 @@ if (checkoutInput) {
                 let $field = $(field);
                 let value = $field.val().trim();
 
+                // If empty, it's optional - no validation needed
+                if (value.length === 0) {
+                    return;
+                }
+
                 if (value.length !== length) {
                     isAlertOpen = true;
                     Swal.fire("Error!", "आधार नंबर 12 अंकों का होना चाहिए.", "error").then(() => {
@@ -770,9 +786,31 @@ if (checkoutInput) {
                                 $("#combinedForm")[0].reset();
                                 $(".travel-details, .stay-arrangement").hide();
                                 $("#submitBtn").hide();
+                                
+                                // Refresh CSRF token after successful submission
+                                $.get('/refresh-csrf', function(data) {
+                                    $('meta[name="csrf-token"]').attr('content', data.token);
+                                    $('input[name="_token"]').val(data.token);
+                                });
                             }
-                            , error: function() {
-                                Swal.fire("Error!", "Submission failed. Try again.", "error");
+                            , error: function(xhr, status, error) {
+                                // Check if it's a CSRF token mismatch error
+                                if (xhr.status === 419) {
+                                    Swal.fire({
+                                        title: "Session Expired!",
+                                        text: "आपका सेशन समाप्त हो गया है। कृपया पेज को रिफ्रेश करें।",
+                                        icon: "warning",
+                                        showCancelButton: true,
+                                        confirmButtonText: "Refresh Page",
+                                        cancelButtonText: "Cancel"
+                                    }).then((result) => {
+                                        if (result.isConfirmed) {
+                                            location.reload();
+                                        }
+                                    });
+                                } else {
+                                    Swal.fire("Error!", "Submission failed. Try again.", "error");
+                                }
                             }
                         });
                     }
@@ -795,9 +833,10 @@ if (checkoutInput) {
             $("#travel_type").change(function() {
                 if ($(this).val() === "Train") {
                     $("#train_number_field").show();
+                    $("input[name='train_number']").attr("required", true);
                 } else {
                     $("#train_number_field").hide();
-                    $("input[name='train_number']").val(""); // Clear value when hidden
+                    $("input[name='train_number']").val("").removeAttr("required"); // Clear value and remove required when hidden
                 }
                 // Note: return_train_number_field is always visible, no need to show/hide
             });

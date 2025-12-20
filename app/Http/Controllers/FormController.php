@@ -105,7 +105,7 @@ public function store(Request $request)
         'name' => 'required|string|max:255',
         'phone' => 'required|digits:10',
         'mid' => 'nullable|string|max:255',
-        'aadhar_number' => 'required|digits:12|unique:forms,aadhar_number',
+        'aadhar_number' => 'nullable|digits:12|unique:forms,aadhar_number',
         'department' => 'required|string|max:255',
         'is_coming' => 'required|boolean',
         'train_number' => 'nullable|string|max:50',

@@ -91,6 +91,11 @@ Route::get('/form', function () {
 
 Route::post('/submit-form', [FormController::class, 'store']);
 
+// CSRF Token Refresh Route
+Route::get('/refresh-csrf', function () {
+    return response()->json(['token' => csrf_token()]);
+});
+
 Route::post('/submit-travel-form', [FormController::class, 'storeTravel']);
 
 Route::get('/admin/forms', [FormController::class, 'index'])->name('admin.forms');
