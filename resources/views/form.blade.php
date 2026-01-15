@@ -289,12 +289,21 @@
     <!-- Notification Section -->
     <div class="container mt-3">
 
-        <div class="alert alert-warning text-center d-flex align-items-center justify-content-center flex-wrap">
-            📌 <strong class="me-1">सूचना:- यह फॉर्म सिर्फ कार्यसमिति बैठक में आमंत्रित सदस्यों के लिए है!</strong>
-            <span class="red-text">
-                <strong> सभी सदस्य कृपया MID के साथ रजिस्टर्ड मोबाइल नंबर से ही पंजीकरण करे | </strong>
-            </span>
-              </div>
+        <div class="alert alert-warning text-center">
+            <p class="mb-2">
+                📌 <strong class="me-1">सूचना:- यह फॉर्म सिर्फ कार्यसमिति बैठक में आमंत्रित सदस्यों के लिए है!</strong>
+                <span class="red-text">
+                    <strong> सभी सदस्य कृपया MID के साथ रजिस्टर्ड मोबाइल नंबर से ही पंजीकरण करे | </strong>
+                </span>
+            </p>
+            <div class="text-start d-inline-block mt-2" style="max-width: 800px;">
+                <strong class="d-block mb-1">ग्रुप में आने वाले प्रत्येक व्यक्ति के लिए अलग-अलग ऑनलाइन पंजीकरण अनिवार्य है।</strong>
+                <ul class="mb-0 ps-3">
+                    <li><strong>एक व्यक्ति, एक एंट्री:</strong> प्रत्येक सदस्य केवल अपनी व्यक्तिगत एंट्री ही कर सकता है।</li>
+                    <li><strong>साथ आने वालों के लिए:</strong> उनके साथ आने वाले अन्य सदस्यों को अलग फॉर्म भरकर अपनी एंट्री दर्ज करनी होगी ताकि आपकी आवास की सुनिश्चित व्यवस्था की जा सके।</li>
+                </ul>
+            </div>
+        </div>
  </div>
 
 
@@ -315,7 +324,7 @@
                             <input type="text" name="phone" class="form-control" maxlength="10" required>
                         </div>
                         <div class="col-md-3 mb-3">
-                            <label class="form-label">यात्रा प्रमुख का नाम <span style="color: red;">*</span> </label>
+                            <label class="form-label"> नाम <span style="color: red;">*</span> </label>
                             <input type="text" name="name" class="form-control" required>
                             <div id="nameLoader" class="loader" style="display: none;"></div>
                         </div>
@@ -412,6 +421,12 @@
                                 <label class="form-check-label">
                                     <input type="radio" name="post" value="VISESH AAMANTRIT"> विशेष आमंत्रित
                                 </label>
+                                <label class="form-check-label">
+                                    <input type="radio" name="post" value="OTHER"> Other (अन्य )
+                                </label>
+                                <div id="otherPostField" class="mt-2" style="display:none; width: 100%;">
+                                    <input type="text" name="other_post_text" id="otherPostInput" class="form-control" placeholder="Please specify your post (कृपया अपना पद लिखें)">
+                                </div>
 
                             </div>
 
@@ -532,6 +547,26 @@
             });
 
             //-----------------------------------------------------------------
+            
+            // ✅ Handle "Other" Post selection - Using event delegation for better reliability
+            $(document).on('change', "input[name='post']", function() {
+                console.log("Post radio changed, value:", $(this).val()); // Debug log
+                if ($(this).val() === "OTHER") {
+                    console.log("Showing other post field"); // Debug log
+                    $("#otherPostField").slideDown();
+                    $("#otherPostInput").prop('required', true);
+                } else {
+                    console.log("Hiding other post field"); // Debug log
+                    $("#otherPostField").slideUp();
+                    $("#otherPostInput").prop('required', false).val('');
+                }
+            });
+            
+            // ✅ Also check on page load if "Other" is already selected
+            if ($("input[name='post']:checked").val() === "OTHER") {
+                $("#otherPostField").show();
+                $("#otherPostInput").prop('required', true);
+            }
 
             // ✅ पहले सब कुछ छुपाएँ
             $(".travel-details").hide();

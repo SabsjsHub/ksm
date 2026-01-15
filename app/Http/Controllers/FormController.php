@@ -101,6 +101,11 @@ public function index(Request $request)
 
 public function store(Request $request)
 {
+    // If "Other" post is selected, save the custom text as the post
+    if ($request->post === 'OTHER' && $request->filled('other_post_text')) {
+        $request->merge(['post' => $request->other_post_text]);
+    }
+
     $request->validate([
         'name' => 'required|string|max:255',
         'phone' => 'required|digits:10',

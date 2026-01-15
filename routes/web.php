@@ -89,6 +89,10 @@ Route::get('/form', function () {
     return view('form');
 })->name('form');//form view ke liye
 
+Route::get('/registration-closed', function () {
+    return view('registration_closed');
+})->name('registration.closed');//registration closed page
+
 Route::post('/submit-form', [FormController::class, 'store']);
 
 // CSRF Token Refresh Route
