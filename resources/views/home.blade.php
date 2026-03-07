@@ -7,7 +7,7 @@
 <!-- Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <!-- Bootstrap 5 CDN -->
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
@@ -27,8 +27,8 @@
 
     body {
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-        background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
-        color: #2c3e50;
+        background: linear-gradient(180deg, #fdf6ee 0%, #faf0e4 30%, #f5e6d3 60%, #fdf6ee 100%);
+        color: #3a2218;
         line-height: 1.6;
         overflow-x: hidden;
         padding-top: 0;
@@ -37,6 +37,23 @@
         padding-bottom: 200px;
         margin: 0;
         min-height: 100vh;
+        position: relative;
+    }
+
+    /* Subtle ornamental background pattern */
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: 
+            radial-gradient(circle at 20% 50%, rgba(180, 100, 30, 0.03) 0%, transparent 50%),
+            radial-gradient(circle at 80% 20%, rgba(180, 100, 30, 0.03) 0%, transparent 50%),
+            radial-gradient(circle at 50% 80%, rgba(180, 100, 30, 0.03) 0%, transparent 50%);
+        pointer-events: none;
+        z-index: 0;
     }
 
     /* ========================================
@@ -45,14 +62,14 @@
     h1, h2, h3, h4, h5, h6 {
         font-family: 'Poppins', sans-serif;
         font-weight: 600;
-        color: #1a202c;
+        color: #5a1a0a;
         letter-spacing: -0.02em;
     }
 
     .section-heading {
         font-size: 2.25rem;
         font-weight: 700;
-        color: #1a202c;
+        color: #5a1a0a;
         margin-bottom: 1rem;
         position: relative;
         display: inline-block;
@@ -65,16 +82,36 @@
         left: 0;
         width: 60px;
         height: 4px;
-        background: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
+        background: linear-gradient(90deg, #c4841d 0%, #d4a03c 100%);
         border-radius: 2px;
     }
 
     .section-subheading {
         font-size: 1.05rem;
-        color: #64748b;
+        color: #7a5c3e;
         font-weight: 400;
         margin-bottom: 3rem;
         max-width: 600px;
+    }
+
+    /* ========================================
+       DECORATIVE DIVIDER
+    ======================================== */
+    .ornamental-divider {
+        width: 100%;
+        text-align: center;
+        padding: 0.5rem 0;
+        position: relative;
+        z-index: 1;
+    }
+
+    .ornamental-divider::before {
+        content: '✦ ✦ ✦';
+        display: block;
+        font-size: 0.85rem;
+        color: #c4841d;
+        letter-spacing: 12px;
+        opacity: 0.6;
     }
 
     /* ========================================
@@ -84,22 +121,25 @@
         padding: 0;
         margin: 0;
         margin-top: -20px;
-        margin-bottom: 1.5rem;
+        margin-bottom: 2rem;
         width: 100vw;
         position: relative;
         left: 50%;
         right: 50%;
         margin-left: -50vw;
         margin-right: -50vw;
+        z-index: 1;
     }
 
     .hero-banner-wrapper {
         position: relative;
         overflow: hidden;
-        background: #ffffff;
+        background: linear-gradient(180deg, #fff9f0 0%, #fdf3e7 100%);
         width: 100%;
         margin: 0;
         padding: 0;
+        border-bottom: 3px solid #c4841d;
+        box-shadow: 0 4px 20px rgba(180, 100, 30, 0.15);
     }
 
     .hero-banner-wrapper img {
@@ -116,73 +156,112 @@
     .registration-section {
         padding: 0;
         margin: 0;
-        margin-bottom: 1.5rem;
-        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 50%, #1d4ed8 100%);
+        margin-bottom: 2rem;
+        background: linear-gradient(135deg, #8b1a1a 0%, #a82020 30%, #c42727 60%, #8b1a1a 100%);
         width: 100vw;
         position: relative;
         left: 50%;
         right: 50%;
         margin-left: -50vw;
         margin-right: -50vw;
-        box-shadow: 0 10px 40px rgba(59, 130, 246, 0.4);
-        animation: pulse-section 3s ease-in-out infinite;
+        box-shadow: 
+            0 -4px 0 #c4841d,
+            0 4px 0 #c4841d,
+            0 10px 40px rgba(139, 26, 26, 0.3);
+        z-index: 1;
+        overflow: hidden;
     }
 
-    @keyframes pulse-section {
-        0%, 100% {
-            box-shadow: 0 10px 40px rgba(59, 130, 246, 0.4);
-        }
-        50% {
-            box-shadow: 0 15px 60px rgba(59, 130, 246, 0.6);
-        }
+    /* Subtle shimmer overlay */
+    .registration-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 200%;
+        height: 100%;
+        background: linear-gradient(
+            90deg,
+            transparent 0%,
+            rgba(196, 132, 29, 0.05) 25%,
+            rgba(196, 132, 29, 0.1) 50%,
+            rgba(196, 132, 29, 0.05) 75%,
+            transparent 100%
+        );
+        animation: shimmer-slide 6s ease-in-out infinite;
+        pointer-events: none;
+    }
+
+    @keyframes shimmer-slide {
+        0% { transform: translateX(-25%); }
+        50% { transform: translateX(25%); }
+        100% { transform: translateX(-25%); }
+    }
+
+    /* Corner decorations */
+    .registration-section::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image:
+            radial-gradient(circle at 0% 0%, rgba(196, 132, 29, 0.2) 0%, transparent 15%),
+            radial-gradient(circle at 100% 0%, rgba(196, 132, 29, 0.2) 0%, transparent 15%),
+            radial-gradient(circle at 0% 100%, rgba(196, 132, 29, 0.2) 0%, transparent 15%),
+            radial-gradient(circle at 100% 100%, rgba(196, 132, 29, 0.2) 0%, transparent 15%);
+        pointer-events: none;
     }
 
     .registration-card {
         background: transparent;
-        padding: 3.5rem 5%;
+        padding: 3rem 5%;
         display: flex;
         flex-direction: row;
         align-items: center;
-        gap: 3rem;
+        gap: 2.5rem;
         width: 100%;
         margin: 0;
         max-width: 1400px;
         margin-left: auto;
         margin-right: auto;
-        border-top: 3px solid rgba(255, 255, 255, 0.3);
-        border-bottom: 3px solid rgba(255, 255, 255, 0.3);
+        border-top: 2px solid rgba(196, 132, 29, 0.5);
+        border-bottom: 2px solid rgba(196, 132, 29, 0.5);
+        position: relative;
+        z-index: 2;
     }
 
     .registration-card .card-icon {
-        width: 140px;
-        height: 140px;
-        background: rgba(255, 255, 255, 0.25);
-        border-radius: 24px;
+        width: 120px;
+        height: 120px;
+        background: linear-gradient(135deg, rgba(196, 132, 29, 0.3) 0%, rgba(196, 132, 29, 0.15) 100%);
+        border-radius: 20px;
         display: flex;
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
         backdrop-filter: blur(10px);
-        border: 3px solid rgba(255, 255, 255, 0.5);
-        box-shadow: 0 10px 30px rgba(255, 255, 255, 0.3);
-        animation: icon-glow 2s ease-in-out infinite;
+        border: 2px solid rgba(196, 132, 29, 0.6);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        animation: icon-float 3s ease-in-out infinite;
     }
 
-    @keyframes icon-glow {
+    @keyframes icon-float {
         0%, 100% {
-            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.3);
-            transform: scale(1);
+            transform: translateY(0);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
         }
         50% {
-            box-shadow: 0 15px 50px rgba(255, 255, 255, 0.5);
-            transform: scale(1.05);
+            transform: translateY(-5px);
+            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.25);
         }
     }
 
     .registration-card .card-icon i {
-        font-size: 3.5rem;
-        color: #ffffff;
-        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+        font-size: 3rem;
+        color: #ffd700;
+        filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.3));
     }
 
     .registration-content {
@@ -191,25 +270,25 @@
     }
 
     .registration-card h5 {
-        font-size: 2rem;
+        font-size: 1.85rem;
         font-weight: 800;
         color: #ffffff;
         margin-bottom: 0.75rem;
         line-height: 1.3;
-        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.4);
     }
 
     .registration-card p {
-        font-size: 1.15rem;
-        color: rgba(255, 255, 255, 0.98);
+        font-size: 1.1rem;
+        color: rgba(255, 255, 255, 0.95);
         margin-bottom: 1rem;
         line-height: 1.6;
-        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
     }
 
     .registration-card .notice-text {
-        background: rgba(255, 255, 255, 0.15);
-        border-left: 3px solid #fbbf24;
+        background: rgba(196, 132, 29, 0.2);
+        border-left: 3px solid #ffd700;
         padding: 0.75rem 1rem;
         border-radius: 8px;
         font-size: 0.95rem;
@@ -226,36 +305,37 @@
     }
 
     .registration-actions .btn-primary-custom {
-        background: #ffffff;
-        color: #2563eb;
-        box-shadow: 0 6px 25px rgba(0, 0, 0, 0.2);
-        font-size: 1.2rem;
-        padding: 1.1rem 3rem;
+        background: linear-gradient(135deg, #ffd700 0%, #e6b800 50%, #c4841d 100%);
+        color: #5a1a0a;
+        box-shadow: 0 6px 25px rgba(196, 132, 29, 0.4);
+        font-size: 1.15rem;
+        padding: 1rem 2.5rem;
         font-weight: 800;
-        animation: button-pulse 2s ease-in-out infinite;
+        border: 2px solid rgba(255, 215, 0, 0.5);
+        animation: btn-glow 2.5s ease-in-out infinite;
     }
 
-    @keyframes button-pulse {
+    @keyframes btn-glow {
         0%, 100% {
-            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 6px 25px rgba(196, 132, 29, 0.4);
         }
         50% {
-            box-shadow: 0 8px 35px rgba(255, 255, 255, 0.4);
+            box-shadow: 0 8px 40px rgba(255, 215, 0, 0.6);
         }
     }
 
     .registration-actions .btn-primary-custom:hover {
-        background: #fef3c7;
-        color: #1d4ed8;
+        background: linear-gradient(135deg, #ffe44d 0%, #ffd700 50%, #d4a03c 100%);
+        color: #3a1505;
         transform: translateY(-3px);
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+        box-shadow: 0 10px 35px rgba(255, 215, 0, 0.5);
     }
 
     /* ========================================
        BUTTONS
     ======================================== */
     .btn-primary-custom {
-        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        background: linear-gradient(135deg, #c42727 0%, #8b1a1a 100%);
         color: #ffffff;
         border: none;
         border-radius: 12px;
@@ -263,7 +343,7 @@
         font-weight: 600;
         font-size: 1rem;
         transition: all 0.3s ease;
-        box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        box-shadow: 0 4px 15px rgba(139, 26, 26, 0.3);
         text-decoration: none;
         display: inline-flex;
         align-items: center;
@@ -279,7 +359,7 @@
         left: -100%;
         width: 100%;
         height: 100%;
-        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.2), transparent);
         transition: left 0.5s ease;
     }
 
@@ -289,7 +369,7 @@
 
     .btn-primary-custom:hover {
         transform: translateY(-2px);
-        box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+        box-shadow: 0 8px 25px rgba(139, 26, 26, 0.4);
         color: #ffffff;
     }
 
@@ -298,12 +378,12 @@
     }
 
     /* ========================================
-       SPECIAL SECTION
+       SPECIAL SECTION (ksm2 - Meeting Details)
     ======================================== */
     .special-section {
         padding: 0;
         margin: 0;
-        margin-bottom: 1.5rem;
+        margin-bottom: 2rem;
         background: transparent;
         width: 100vw;
         position: relative;
@@ -311,26 +391,38 @@
         right: 50%;
         margin-left: -50vw;
         margin-right: -50vw;
+        z-index: 1;
     }
 
     .special-image-wrapper {
-        background: #ffffff;
+        background: linear-gradient(180deg, #fdf3e7 0%, #ffffff 5%, #ffffff 95%, #fdf3e7 100%);
         overflow: hidden;
         margin: 0;
-        padding: 0;
+        padding: 2rem 0;
         width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-top: 3px solid #c4841d;
+        border-bottom: 3px solid #c4841d;
+        box-shadow: 
+            0 6px 30px rgba(180, 100, 30, 0.12),
+            inset 0 0 60px rgba(196, 132, 29, 0.05);
     }
 
     .special-image-wrapper img {
-        width: 100%;
+        width: auto;
+        max-width: 750px;
         height: auto;
         display: block;
-        margin: 0;
+        margin: 0 auto;
         padding: 0;
+        border-radius: 16px;
+        box-shadow: 0 8px 40px rgba(139, 26, 26, 0.1);
     }
 
     /* ========================================
-       FEATURED BANNER SECTION
+       FEATURED BANNER SECTION (ksm3 - Footer Banner)
     ======================================== */
     .featured-banner-section {
         padding: 0;
@@ -343,14 +435,17 @@
         right: 50%;
         margin-left: -50vw;
         margin-right: -50vw;
+        z-index: 1;
     }
 
     .featured-banner-card {
-        background: #ffffff;
+        background: linear-gradient(180deg, #fdf3e7 0%, #fff9f0 50%, #fdf3e7 100%);
         overflow: hidden;
         margin: 0;
         padding: 0;
         width: 100%;
+        border-top: 3px solid #c4841d;
+        box-shadow: 0 -4px 20px rgba(180, 100, 30, 0.1);
     }
 
     .featured-banner-card img {
@@ -387,6 +482,10 @@
         .registration-actions {
             justify-content: center;
         }
+
+        .special-image-wrapper img {
+            max-width: 90%;
+        }
     }
 
     @media (max-width: 768px) {
@@ -405,7 +504,7 @@
 
         .hero-section {
             margin-top: -40px !important;
-            margin-bottom: 1rem !important;
+            margin-bottom: 0 !important;
         }
 
         .registration-card {
@@ -457,12 +556,12 @@
 
         .hero-section {
             padding: 0;
-            margin-bottom: 1rem;
+            margin-bottom: 1.25rem;
         }
 
         .special-section,
         .registration-section {
-            margin-bottom: 1rem;
+            margin-bottom: 1.25rem;
         }
 
         .featured-banner-section {
@@ -472,6 +571,15 @@
         .btn-primary-custom {
             padding: 0.75rem 1.5rem;
             font-size: 0.95rem;
+        }
+
+        .special-image-wrapper {
+            padding: 1rem 0;
+        }
+
+        .special-image-wrapper img {
+            max-width: 95%;
+            border-radius: 10px;
         }
     }
 
@@ -506,6 +614,11 @@
         .featured-banner-card {
             padding: 0;
         }
+
+        .special-image-wrapper img {
+            max-width: 100%;
+            border-radius: 0;
+        }
     }
 
     /* ========================================
@@ -524,14 +637,14 @@
         scroll-behavior: smooth;
     }
 
-    /* Selection Color */
+    /* Selection Color - matching theme */
     ::selection {
-        background: #3b82f6;
+        background: #c4841d;
         color: #ffffff;
     }
 
     ::-moz-selection {
-        background: #3b82f6;
+        background: #c4841d;
         color: #ffffff;
     }
 </style>
@@ -546,7 +659,7 @@
 </section>
 
 <!-- ========================================
-     SPECIAL SECTION
+     SPECIAL SECTION (Meeting Details)
 ======================================== -->
 <section class="special-section">
     <div class="special-image-wrapper">
