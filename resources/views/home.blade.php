@@ -550,7 +550,7 @@
 ======================================== -->
 <section class="special-section">
     <div class="special-image-wrapper">
-        <img src="{{ asset('images/ksm2_11zon.png') }}" alt="विशेष सूचना" class="img-fluid">
+        <img src="{{ asset('images/ksm2.png') }}" alt="विशेष सूचना" class="img-fluid">
     </div>
 </section>
 
@@ -587,7 +587,7 @@
 ======================================== -->
 <section class="featured-banner-section">
     <div class="featured-banner-card">
-        <img src="{{ asset('images/ksm3_11zon.png') }}" alt="निवेदक बैनर" class="img-fluid">
+        <img src="{{ asset('images/ksm3.png') }}" alt="निवेदक बैनर" class="img-fluid">
     </div>
 </section>
 

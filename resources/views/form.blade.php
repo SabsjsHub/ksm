@@ -218,7 +218,7 @@
 
                 <p class="mb-4 small small-sm">
                     श्री अखिल भारतवर्षीय साधुमार्गी जैन संघ की तीनों इकाइयों की कार्यसमिति बैठकें  <br>
-                                        <strong>📍 स्थान: तेरापंथ भवन, कांदिवली पूर्व, मुंबई </strong> में आयोजित होंगी।
+                                        <strong>📍 स्थान: नोखा मंडी  </strong> में आयोजित होंगी।
 
                 </p>
 
@@ -226,24 +226,30 @@
                 <div class="mb-4">
                     <h6 class="fw-bold text-success fs-6 fs-sm-5">🔹 श्री अखिल भारतवर्षीय साधुमार्गी जैन संघ</h6>
                     <ul class="list-group list-group-flush mb-3">
-                        <li class="list-group-item small">➡ </strong> 17 जनवरी 2026, दोपहर 2:30 बजे</li>                   
+                        <li class="list-group-item small">सत्र-1➡ </strong> 21 अप्रैल 2026, सुबह 11:45 बजे से </li>                   
 
+                        <li class="list-group-item small">सत्र-2➡ </strong> 21 अप्रैल 2026, दोपहर 4:00 बजे से</li>
                     </ul>
 
                     <h6 class="fw-bold text-danger fs-6 fs-sm-5">🔹 श्री अखिल भारतवर्षीय साधुमार्गी जैन महिला समिति</h6>
                     <ul class="list-group list-group-flush mb-3">
-                        <li class="list-group-item small">➡ </strong> 17 जनवरी 2026, दोपहर 2:30 बजे</li>     
+                        <li class="list-group-item small">➡ </strong> 21 अप्रैल 2026, दोपहर 1:00 बजे से</li>     
                     </ul>
 
                     <h6 class="fw-bold text-info fs-6 fs-sm-5">🔹 श्री अखिल भारतवर्षीय साधुमार्गी जैन समता युवा संघ</h6>
                     <ul class="list-group list-group-flush">
-                        <li class="list-group-item small">➡ </strong> 17 जनवरी 2026, शाम 7:30 बजे</li>     
+                        <li class="list-group-item small">➡ </strong> 22 अप्रैल 2026, शाम 4:15  बजे से</li>     
+                    </ul>
+
+                    <h6 class="fw-bold text-info fs-6 fs-sm-5">🔹 संयुक्त बैठक</h6>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item small">समन्वय सत्र➡ </strong> 22 अप्रैल 2026, रात्री 8:15 बजे से </li>     
                     </ul>
                 </div>
 
                 <!-- Highlight Notice -->
                 <div class="alert alert-warning text-center fw-semibold small" role="alert">
-                    📝 कृपया <strong>30 दिसंबर 2025</strong> तक अपने आगमन एवं प्रस्थान की जानकारी साझा करें <br>
+                    📝 कृपया <strong> 2026 </strong> तक अपने आगमन एवं प्रस्थान की जानकारी साझा करें <br>
                     ताकि आवास-निवास की समुचित व्यवस्था की जा सके।
                 </div>
             </div>
