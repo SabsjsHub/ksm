@@ -9,9 +9,9 @@ class Form extends Model
     use HasFactory;
     protected $table = 'forms';
     protected $fillable = [
-        'name',  'phone', 'mid',  'aadhar_number', 'city', 'state', 
+        'name', 'father_name', 'phone', 'mid', 'aadhar_number', 'city', 'state',
         'aanchal', 'department', 'post', 'is_coming', 'travel_type', 'train_number', 'return_train_number',
-        'check_in_date', 'check_out_date', 'check_in_time', 'check_out_time','stay_arrangement','status' 
+        'check_in_date', 'check_out_date', 'check_in_time', 'check_out_time', 'stay_arrangement', 'status'
     ];
     // public function bookedRoom()
     // {

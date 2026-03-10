@@ -31,6 +31,12 @@
                     </li>
                     <li class="mb-2">
                         <div class="form-check">
+                            <input class="form-check-input column-toggle" type="checkbox" id="col-father-name" checked data-column="father-name">
+                            <label class="form-check-label" for="col-father-name">Father's Name</label>
+                        </div>
+                    </li>
+                    <li class="mb-2">
+                        <div class="form-check">
                             <input class="form-check-input column-toggle" type="checkbox" id="col-phone" checked data-column="phone">
                             <label class="form-check-label" for="col-phone">Phone</label>
                         </div>
@@ -75,6 +81,9 @@
             </div>
             <a href="{{ route('forms.export', request()->all()) }}" class="btn btn-gradient-success px-4">
                 <i class="bi bi-download me-2"></i> Download Excel
+            </a>
+            <a href="{{ route('forms.export.detail', request()->all()) }}" class="btn btn-gradient-info px-4">
+                <i class="bi bi-file-earmark-spreadsheet me-2"></i> Detail Report
             </a>
         </div>
     </div>
@@ -194,6 +203,7 @@
                         <tr>
                             <th class="px-3 py-3 col-id" style="width: 60px;">ID</th>
                             <th class="px-3 py-3 col-name" style="width: 180px;">Name</th>
+                            <th class="px-3 py-3 col-father-name" style="width: 180px;">Father's Name</th>
                             <th class="px-3 py-3 col-phone" style="width: 120px;">Phone</th>
                             <th class="px-3 py-3 col-department" style="width: 100px;">Department</th>
                             <th class="px-3 py-3 col-post" style="width: 100px;">Post</th>
@@ -216,6 +226,9 @@
                                         </div>
                                         <span class="fw-semibold text-truncate" style="max-width: 150px;">{{ $form->name }}</span>
                                     </div>
+                                </td>
+                                <td class="px-3 py-3 col-father-name">
+                                    <small>{{ $form->father_name ?? 'N/A' }}</small>
                                 </td>
                                 <td class="px-3 py-3 col-phone">
                                     <i class="bi bi-telephone text-muted me-1"></i>
@@ -316,6 +329,12 @@
                                                             <div class="detail-item">
                                                                 <label class="text-muted small">ID</label>
                                                                 <p class="fw-semibold mb-0">#{{ $form->id }}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <div class="detail-item">
+                                                                <label class="text-muted small">Father's Name</label>
+                                                                <p class="fw-semibold mb-0">{{ $form->father_name ?? 'N/A' }}</p>
                                                             </div>
                                                         </div>
                                                         <div class="col-md-6">
@@ -526,6 +545,21 @@
 
     .bg-info-soft {
         background-color: #d1ecf1;
+    }
+
+    /* Gradient Info Button */
+    .btn-gradient-info {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        border: none;
+        color: white;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-gradient-info:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 16px rgba(79, 172, 254, 0.3);
+        color: white;
     }
 
     /* Gradient Button */

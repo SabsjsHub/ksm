@@ -240,6 +240,12 @@ public function exportForms(Request $request)
     return Excel::download(new FormsExport($filters), 'forms.xlsx', ExcelFormat::XLSX);
 }
 
+public function exportFormsDetail(Request $request)
+{
+    $filters = $request->only(['name', 'phone', 'department', 'post', 'is_coming', 'accommodation', 'check_in_date', 'check_out_date']);
+    return Excel::download(new \App\Exports\FormsExportDetail($filters), 'forms-detail.xlsx', ExcelFormat::XLSX);
+}
+
 public function checkout($id)
 {
     // 1. Delete booked room entries for this VIP booking

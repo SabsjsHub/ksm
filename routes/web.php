@@ -64,6 +64,7 @@ Route::get('/get-family-members/{id}', function ($id) {
 
 
 Route::get('/export-forms', [FormController::class, 'exportForms'])->name('forms.export');
+Route::get('/export-forms-detail', [FormController::class, 'exportFormsDetail'])->name('forms.export.detail');
 
 
 Route::get('/group-bookings', [GroupBookingController::class, 'index'])->name('group.booking');

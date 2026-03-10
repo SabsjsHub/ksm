@@ -249,7 +249,7 @@
 
                 <!-- Highlight Notice -->
                 <div class="alert alert-warning text-center fw-semibold small" role="alert">
-                    📝 कृपया <strong> 2026 </strong> तक अपने आगमन एवं प्रस्थान की जानकारी साझा करें <br>
+                    📝 कृपया <strong> 15 अप्रैल 2026 </strong> तक अपने आगमन एवं प्रस्थान की जानकारी साझा करें <br>
                     ताकि आवास-निवास की समुचित व्यवस्था की जा सके।
                 </div>
             </div>
@@ -333,6 +333,11 @@
                             <label class="form-label"> नाम <span style="color: red;">*</span> </label>
                             <input type="text" name="name" class="form-control" required>
                             <div id="nameLoader" class="loader" style="display: none;"></div>
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">पिता का नाम <span style="color: red;">*</span></label>
+                            <input type="text" name="father_name" id="father_name_field" class="form-control" required>
                         </div>
 
                         <div class="col-md-3 mb-3">
@@ -619,7 +624,7 @@
     });
 
             // ✅ नाम फील्ड वैलिडेशन (केवल अक्षर + ऑटो अपरकेस)
-            $("input[name='name']").on("input", function() {
+            $("input[name='name'], input[name='father_name']").on("input", function() {
                 this.value = this.value.replace(/[^a-zA-Z\s]/g, '').toUpperCase();
             });
 
@@ -687,12 +692,12 @@
 
 
 
-// Set date range: 16 Jan 2026 to 19 Jan 2026
+// Set date range: 19 April 2026 to 23 April 2026
 let checkInInput = document.querySelector("input[name='check_in_date']");
 let checkoutInput = document.querySelector("input[name='check_out_date']");
 
-const minDate = new Date("2026-01-16");
-const maxDate = new Date("2026-01-19");
+const minDate = new Date("2026-04-19");
+const maxDate = new Date("2026-04-23");
 
 const formatDate = (date) => {
     const yyyy = date.getFullYear();
@@ -719,7 +724,7 @@ if (checkInInput) {
 
         // Validate against allowed date range
         if (checkInDate < minDate || checkInDate > maxDate) {
-            alert("आगमन की तारीख 16 जनवरी 2026 से 19 जनवरी 2026 के बीच होनी चाहिए");
+            alert("आगमन की तारीख 19 अप्रैल 2026 से 23 अप्रैल 2026 के बीच होनी चाहिए");
             this.value = '';
             return;
         }
@@ -756,7 +761,7 @@ if (checkoutInput) {
 
         // Validate against allowed date range
         if (checkoutDate < minDate || checkoutDate > maxDate) {
-            alert("प्रस्थान की तारीख 16 जनवरी 2026 से 19 जनवरी 2026 के बीच होनी चाहिए");
+            alert("प्रस्थान की तारीख 19 अप्रैल 2026 से 23 अप्रैल 2026 के बीच होनी चाहिए");
             this.value = '';
             return;
         }
@@ -1024,6 +1029,8 @@ if (checkoutInput) {
                         , success: function(response) {
                             if (response.profiles && response.profiles.length > 0) {
                                 const firstProfile = response.profiles[0];
+                                // 🔍 DEBUG: Console me API response dekho
+                                console.log('API Profile Response:', firstProfile);
 
                                 // 🔹 Autocomplete Name + MID
                                 let nameSuggestions = response.profiles.map(profile => {
@@ -1031,6 +1038,7 @@ if (checkoutInput) {
                                         label: `${profile.first_name} ${profile.last_name}`
                                         , value: `${profile.first_name} ${profile.last_name}`
                                         , member_id: profile.member_id
+                                        , father_name: profile.father_name || profile.fathers_name || profile.guardian_name || ''
                                     };
                                 });
 
@@ -1041,8 +1049,16 @@ if (checkoutInput) {
                                     , delay: 0
                                     , select: function(event, ui) {
                                         $("#member_id_field").val(ui.item.member_id);
+                                        // ✅ Father name update when selection changes
+                                        if (ui.item.father_name) {
+                                            $("#father_name_field").val(ui.item.father_name.toUpperCase());
+                                        }
                                     }
                                 }).focus().autocomplete("search", "");
+
+                                // 🔹 Set father_name from first profile (default)
+                                const fatherNameFromApi = firstProfile.father_name || firstProfile.fathers_name || firstProfile.guardian_name || '';
+                                $("#father_name_field").val(fatherNameFromApi ? fatherNameFromApi.toUpperCase() : '');
 
                                 // 🔹 Set city from profile
                                 if (firstProfile.city) {
@@ -1068,7 +1084,7 @@ if (checkoutInput) {
 
             $("input[name='phone']").on("input", function() {
                 $("input[name='name']").val("");
-
+                $("#father_name_field").val("");
                 $("#member_id_field").val("");
                 // 🔄 Reset City dropdown to default
                 $("select[name='city']").val(""); // sets to <option value=""> if exists
