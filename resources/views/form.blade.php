@@ -440,7 +440,7 @@
                             <div class="row align-items-center">
                                 <!-- ✅ उपस्थिति प्रश्न (छोटा साइज - 5 कॉलम) -->
                                 <div class="col-md-5 mb-3">
-                                    <label class="form-label fw-bold">क्या आप कार्यसमिति बैठक  में उपस्थित हो रहे हैं ? <span style="color: red;">*</span> </label>
+                                    <label class="form-label fw-bold">क्या आप कार्यसमिति/संयुक्त बैठक  में उपस्थित हो रहे हैं ? <span style="color: red;">*</span> </label>
                                     <div class="border rounded p-3 bg-light text-dark" style="border: 2px solid #007bff;">
                                         <div class="d-flex gap-4">
                                             <div class="form-check">
