@@ -523,6 +523,11 @@
                                         <label class="form-label fw-semibold">प्रस्थान का समय<span style="color: red;">*</span></label>
                                         <input type="time" name="check_out_time" class="form-control shadow-sm rounded">
                                     </div>
+
+                                    <div class="col-md-12 mb-3">
+                                        <label class="form-label fw-semibold">टिप्पणी / Remarks</label>
+                                        <textarea name="remarks" class="form-control shadow-sm rounded" rows="3" placeholder="कोई भी अतिरिक्त जानकारी यहाँ लिखें... (Any additional remarks)"></textarea>
+                                    </div>
                                 </div>
 
                                 <button type="submit" class="btn btn-primary w-100 mt-3 fw-bold shadow">✅ सबमिट करें</button>
@@ -687,12 +692,12 @@
 
 
 
-// Set date range: 19 April 2026 to 23 April 2026
+// Set date range: 30 June 2026 to 02 July 2026
 let checkInInput = document.querySelector("input[name='check_in_date']");
 let checkoutInput = document.querySelector("input[name='check_out_date']");
 
-const minDate = new Date("2026-04-19");
-const maxDate = new Date("2026-04-23");
+const minDate = new Date("2026-06-30");
+const maxDate = new Date("2026-07-02");
 
 const formatDate = (date) => {
     const yyyy = date.getFullYear();
@@ -719,7 +724,7 @@ if (checkInInput) {
 
         // Validate against allowed date range
         if (checkInDate < minDate || checkInDate > maxDate) {
-            alert("आगमन की तारीख 19 अप्रैल 2026 से 23 अप्रैल 2026 के बीच होनी चाहिए");
+            alert("आगमन की तारीख 30 जून 2026 से 02 जुलाई 2026 के बीच होनी चाहिए");
             this.value = '';
             return;
         }
@@ -756,7 +761,7 @@ if (checkoutInput) {
 
         // Validate against allowed date range
         if (checkoutDate < minDate || checkoutDate > maxDate) {
-            alert("प्रस्थान की तारीख 19 अप्रैल 2026 से 23 अप्रैल 2026 के बीच होनी चाहिए");
+            alert("प्रस्थान की तारीख 30 जून 2026 से 02 जुलाई 2026 के बीच होनी चाहिए");
             this.value = '';
             return;
         }

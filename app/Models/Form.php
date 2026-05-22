@@ -11,7 +11,7 @@ class Form extends Model
     protected $fillable = [
         'name', 'father_name', 'phone', 'mid', 'aadhar_number', 'city', 'state',
         'aanchal', 'department', 'post', 'is_coming', 'travel_type', 'train_number', 'return_train_number',
-        'check_in_date', 'check_out_date', 'check_in_time', 'check_out_time', 'stay_arrangement', 'status'
+        'check_in_date', 'check_out_date', 'check_in_time', 'check_out_time', 'stay_arrangement', 'status', 'remarks'
     ];
     // public function bookedRoom()
     // {

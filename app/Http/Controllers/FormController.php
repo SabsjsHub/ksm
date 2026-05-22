@@ -114,6 +114,7 @@ public function store(Request $request)
         'department' => 'required|string|max:255',
         'is_coming' => 'required|boolean',
         'train_number' => 'nullable|string|max:50',
+        'remarks'      => 'nullable|string|max:1000',
     ]);
 
     try {
