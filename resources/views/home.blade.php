@@ -632,7 +632,7 @@
 ======================================== -->
 <section class="hero-section">
     <div class="hero-banner-wrapper">
-        <img src="{{ asset('images/ksm1.png') }}" class="img-fluid" alt="संघ समर्पणा महोत्सव एवं वार्षिक अधिवेशन">
+        <img src="{{ asset('images/yu_ksm1.jpeg') }}" class="img-fluid" alt="संघ समर्पणा महोत्सव एवं वार्षिक अधिवेशन">
     </div>
 </section>
 
@@ -641,7 +641,7 @@
 ======================================== -->
 <section class="special-section">
     <div class="special-image-wrapper">
-        <img src="{{ asset('images/ksm2.png') }}" alt="विशेष सूचना" class="img-fluid">
+        <img src="{{ asset('images/yu_ksm2.jpeg') }}" alt="विशेष सूचना" class="img-fluid">
     </div>
 </section>
 

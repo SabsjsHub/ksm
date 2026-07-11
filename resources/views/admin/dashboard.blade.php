@@ -5,6 +5,30 @@
     <h1 class="mb-3 fw-bold text-gradient">📊 Admin Dashboard</h1>
     <p class="text-muted fs-5">✨ Welcome to the Admin Panel! Manage your visitors and accommodation places smoothly.</p>
 
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mt-4 mb-2 p-3 bg-white rounded shadow-sm border-start border-5 {{ $registrationStatus === 'open' ? 'border-success' : 'border-danger' }}">
+        <div class="mb-2 mb-md-0">
+            <h5 class="mb-1 fw-bold">Registration Form Status</h5>
+            <span class="badge {{ $registrationStatus === 'open' ? 'bg-success' : 'bg-danger' }}">
+                {{ ucfirst($registrationStatus) }}
+            </span>
+        </div>
+        <form action="{{ route('admin.toggle.registration') }}" method="POST" class="m-0">
+            @csrf
+            @if($registrationStatus === 'open')
+                <button type="submit" class="btn btn-danger rounded-pill px-4 shadow-sm" onclick="return confirm('Are you sure you want to CLOSE registrations?')">Close Registration</button>
+            @else
+                <button type="submit" class="btn btn-success rounded-pill px-4 shadow-sm" onclick="return confirm('Are you sure you want to OPEN registrations?')">Open Registration</button>
+            @endif
+        </form>
+    </div>
+
     <div class="row mt-4 g-4">
         <!-- Total Registration Card -->
         <div class="col-md-4">

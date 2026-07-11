@@ -217,34 +217,31 @@
                 </p>
 
                 <p class="mb-4 small small-sm">
-                    श्री अखिल भारतवर्षीय साधुमार्गी जैन संघ की राष्ट्रीय संघ एवं महिला समिति की कार्यकारिणी बैठकें  <br>
-                                        <strong>📍 स्थान: किशनगढ़-दूदू (सिद्धिम ग्लोबल स्कूल प्रांगण में)  </strong>प्रस्तावित हैं।
+                    श्री अखिल भारतवर्षीय साधुमार्गी जैन समता युवा संघ की कार्यकारिणी बैठक एवं विशेष आम सभा  <br>
+                                        <strong>📍 स्थान: बीकानेर में  </strong>प्रस्तावित हैं।
 
                 </p>
 
                 <!-- Sessions List -->
                 <div class="mb-4">
-                    <h6 class="fw-bold text-success fs-6 fs-sm-5">🔹 श्री अखिल भारतवर्षीय साधुमार्गी जैन संघ</h6>
+                    <h6 class="fw-bold text-success fs-6 fs-sm-5">🔹 श्री अखिल भारतवर्षीय साधुमार्गी जैन समता युवा संघ संघ</h6>
                     <ul class="list-group list-group-flush mb-3">
-                        <li class="list-group-item small">सत्र-1➡ </strong> 01 जुलाई 2026, दोपहर 3:00 बजे से</li>                   
+                        <li class="list-group-item small">सत्र-1➡ </strong> 01 अगस्त 2026, दोपहर 4:30 बजे से</li>                   
 
-                        <li class="list-group-item small">सत्र-2➡ </strong> 01 जुलाई 2026, रात्रि 8:15 बजे से</li>
+                       
                     </ul>
 
-                    <h6 class="fw-bold text-danger fs-6 fs-sm-5">🔹 श्री अखिल भारतवर्षीय साधुमार्गी जैन महिला समिति</h6>
+                    <h6 class="fw-bold text-danger fs-6 fs-sm-5">🔹 श्री अखिल भारतवर्षीय साधुमार्गी जैन समता युवा संघ विशेष आम सभा </h6>
                     <ul class="list-group list-group-flush mb-3">
-                        <li class="list-group-item small">➡ </strong> 01 जुलाई 2026, दोपहर 3:00 बजे से</li>     
+                        <li class="list-group-item small">➡ </strong> 02 अगस्त 2026, सायं 5 :00 बजे से</li>     
                     </ul>
 
-                    <h6 class="fw-bold text-info fs-6 fs-sm-5">🔹 संयुक्त बैठक</h6>
-                    <ul class="list-group list-group-flush">
-                        <li class="list-group-item small">समन्वय सत्र➡ </strong> 02 जुलाई, 2026 (गुरुवार), दोपहर 1:30 बजे से </li>     
-                    </ul>
+                   
                 </div>
 
                 <!-- Highlight Notice -->
                 <div class="alert alert-warning text-center fw-semibold small" role="alert">
-                    📝 कृपया <strong> 15 जून 2026 </strong> तक अपने आगमन एवं प्रस्थान की जानकारी साझा करें <br>
+                    📝 कृपया <strong> 25 जुलाई 2026 </strong> तक अपने आगमन एवं प्रस्थान की जानकारी साझा करें <br>
                     ताकि आवास-निवास की समुचित व्यवस्था की जा सके।
                 </div>
             </div>
@@ -1011,92 +1008,92 @@ if (checkoutInput) {
 
 
 
-            //----------fetch member id api process
-            $("input[name='phone']").on("blur", function() {
-                const phone = $(this).val().trim();
-                if (phone.length === 10) {
-                    $("#nameLoader").show(); // 🔄 Show loader
-                    $.ajax({
-                        url: "https://apiv1.sadhumargi.com/api/fetch-profiles"
-                        , method: "POST"
-                        , headers: {
-                            "Authorization": "Bearer vPW6doIdkAdf"
-                            , "Accept": "application/json"
-                        }
-                        , data: {
-                            mobile_number: phone
-                        }
-                        , success: function(response) {
-                            if (response.profiles && response.profiles.length > 0) {
-                                const firstProfile = response.profiles[0];
-                                // 🔍 DEBUG: Console me API response dekho
-                                console.log('API Profile Response:', firstProfile);
-
-                                // 🔹 Autocomplete Name + MID
-                                let nameSuggestions = response.profiles.map(profile => {
-                                    return {
-                                        label: `${profile.first_name} ${profile.last_name}`
-                                        , value: `${profile.first_name} ${profile.last_name}`
-                                        , member_id: profile.member_id
-                                        , father_name: profile.father_name || profile.fathers_name || profile.guardian_name || ''
-                                    };
-                                });
-
-                                const nameInput = $("input[name='name']");
-                                nameInput.autocomplete({
-                                    source: nameSuggestions
-                                    , minLength: 0
-                                    , delay: 0
-                                    , select: function(event, ui) {
-                                        $("#member_id_field").val(ui.item.member_id);
-                                        // ✅ Father name update when selection changes
-                                        if (ui.item.father_name) {
-                                            $("#father_name_field").val(ui.item.father_name.toUpperCase());
-                                        }
-                                    }
-                                }).focus().autocomplete("search", "");
-
-                                // 🔹 Set father_name from first profile (default)
-                                const fatherNameFromApi = firstProfile.father_name || firstProfile.fathers_name || firstProfile.guardian_name || '';
-                                $("#father_name_field").val(fatherNameFromApi ? fatherNameFromApi.toUpperCase() : '');
-
-                                // 🔹 Set city from profile
-                                if (firstProfile.city) {
-                                    $("select[name='city'] option").filter(function() {
-                                        return $(this).text().trim() === firstProfile.city.trim();
-                                    }).prop("selected", true).trigger("change");
-                                }
-
-                            } else {
-                                Swal.fire("Oops!", "कोई प्रोफ़ाइल नहीं मिली!", "info");
+                //----------fetch member id api process
+                $("input[name='phone']").on("blur", function() {
+                    const phone = $(this).val().trim();
+                    if (phone.length === 10) {
+                        $("#nameLoader").show(); // 🔄 Show loader
+                        $.ajax({
+                            url: "https://apiv1.sadhumargi.com/api/fetch-profiles"
+                            , method: "POST"
+                            , headers: {
+                                "Authorization": "Bearer vPW6doIdkAdf"
+                                , "Accept": "application/json"
                             }
-                        }
-                        , error: function() {
-                             Swal.fire("Error!", "आपके द्वारा दर्ज मोबाइल नंबर से MID का डाटा प्राप्त नहीं हो रहा है।  यदि कोई अन्य नंबर है तो उससे पुनः प्रयास करे।  !!!धन्यवाद!!! ", "error");
-                        },
-                        complete: function() {
-                            $("#nameLoader").hide(); // ✅ Always hide loader at end
-                        }
-                    });
-                }
+                            , data: {
+                                mobile_number: phone
+                            }
+                            , success: function(response) {
+                                if (response.profiles && response.profiles.length > 0) {
+                                    const firstProfile = response.profiles[0];
+                                    // 🔍 DEBUG: Console me API response dekho
+                                    console.log('API Profile Response:', firstProfile);
+
+                                    // 🔹 Autocomplete Name + MID
+                                    let nameSuggestions = response.profiles.map(profile => {
+                                        return {
+                                            label: `${profile.first_name} ${profile.last_name}`
+                                            , value: `${profile.first_name} ${profile.last_name}`
+                                            , member_id: profile.member_id
+                                            , father_name: profile.father_name || profile.fathers_name || profile.guardian_name || ''
+                                        };
+                                    });
+
+                                    const nameInput = $("input[name='name']");
+                                    nameInput.autocomplete({
+                                        source: nameSuggestions
+                                        , minLength: 0
+                                        , delay: 0
+                                        , select: function(event, ui) {
+                                            $("#member_id_field").val(ui.item.member_id);
+                                            // ✅ Father name update when selection changes
+                                            if (ui.item.father_name) {
+                                                $("#father_name_field").val(ui.item.father_name.toUpperCase());
+                                            }
+                                        }
+                                    }).focus().autocomplete("search", "");
+
+                                    // 🔹 Set father_name from first profile (default)
+                                    const fatherNameFromApi = firstProfile.father_name || firstProfile.fathers_name || firstProfile.guardian_name || '';
+                                    $("#father_name_field").val(fatherNameFromApi ? fatherNameFromApi.toUpperCase() : '');
+
+                                    // 🔹 Set city from profile
+                                    if (firstProfile.city) {
+                                        $("select[name='city'] option").filter(function() {
+                                            return $(this).text().trim() === firstProfile.city.trim();
+                                        }).prop("selected", true).trigger("change");
+                                    }
+
+                                } else {
+                                    Swal.fire("Oops!", "कोई प्रोफ़ाइल नहीं मिली!", "info");
+                                }
+                            }
+                            , error: function() {
+                                Swal.fire("Error!", "आपके द्वारा दर्ज मोबाइल नंबर से MID का डाटा प्राप्त नहीं हो रहा है।  यदि कोई अन्य नंबर है तो उससे पुनः प्रयास करे।  !!!धन्यवाद!!! ", "error");
+                            },
+                            complete: function() {
+                                $("#nameLoader").hide(); // ✅ Always hide loader at end
+                            }
+                        });
+                    }
+                });
+
+
+                $("input[name='phone']").on("input", function() {
+                    $("input[name='name']").val("");
+                    $("#father_name_field").val("");
+                    $("#member_id_field").val("");
+                    // 🔄 Reset City dropdown to default
+                    $("select[name='city']").val(""); // sets to <option value=""> if exists
+                    $("select[name='city']").trigger("change"); // so state/anchal bhi reset ho
+
+                    // 🔄 Optionally reset state and aanchal dropdowns too
+                    $("select[name='state']").html('<option value="">Select State</option>');
+                    $("select[name='aanchal']").html('<option value="">Select Aanchal</option>');
+                });
+
+
             });
-
-
-            $("input[name='phone']").on("input", function() {
-                $("input[name='name']").val("");
-                $("#father_name_field").val("");
-                $("#member_id_field").val("");
-                // 🔄 Reset City dropdown to default
-                $("select[name='city']").val(""); // sets to <option value=""> if exists
-                $("select[name='city']").trigger("change"); // so state/anchal bhi reset ho
-
-                // 🔄 Optionally reset state and aanchal dropdowns too
-                $("select[name='state']").html('<option value="">Select State</option>');
-                $("select[name='aanchal']").html('<option value="">Select Aanchal</option>');
-            });
-
-
-        });
 
     </script>
 

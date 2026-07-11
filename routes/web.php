@@ -87,6 +87,10 @@ Route::get('/', [HomeController::class, 'index'])->name('home');//home page ke l
 
 
 Route::get('/form', function () {
+    $status = \Illuminate\Support\Facades\Storage::disk('local')->get('registration_status.txt') ?? 'open';
+    if ($status === 'closed') {
+        return view('registration_closed');
+    }
     return view('form');
 })->name('form');//form view ke liye
 
@@ -94,6 +98,7 @@ Route::get('/registration-closed', function () {
     return view('registration_closed');
 })->name('registration.closed');//registration closed page
 
+Route::post('/admin/toggle-registration', [App\Http\Controllers\DashboardController::class, 'toggleRegistration'])->name('admin.toggle.registration');
 Route::post('/submit-form', [FormController::class, 'store']);
 
 // CSRF Token Refresh Route
