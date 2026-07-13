@@ -689,25 +689,10 @@
 
 
 
-// Set date range: 30 June 2026 to 02 July 2026
 let checkInInput = document.querySelector("input[name='check_in_date']");
 let checkoutInput = document.querySelector("input[name='check_out_date']");
 
-const minDate = new Date("2026-06-30");
-const maxDate = new Date("2026-07-02");
-
-const formatDate = (date) => {
-    const yyyy = date.getFullYear();
-    const mm = String(date.getMonth() + 1).padStart(2, '0');
-    const dd = String(date.getDate()).padStart(2, '0');
-    return `${yyyy}-${mm}-${dd}`;
-};
-
 if (checkInInput) {
-    // Set min and max date in HTML input for arrival
-    checkInInput.min = formatDate(minDate);
-    checkInInput.max = formatDate(maxDate);
-
     // ✅ Validate arrival date on blur
     checkInInput.addEventListener("blur", function () {
         const inputVal = this.value;
@@ -719,22 +704,10 @@ if (checkInInput) {
 
         if (isNaN(checkInDate)) return;
 
-        // Validate against allowed date range
-        if (checkInDate < minDate || checkInDate > maxDate) {
-            alert("आगमन की तारीख 30 जून 2026 से 02 जुलाई 2026 के बीच होनी चाहिए");
-            this.value = '';
-            return;
-        }
-
-        // Set valid range for check-out date (same range)
         if (checkoutInput) {
-            checkoutInput.min = formatDate(minDate);
-            checkoutInput.max = formatDate(maxDate);
-
             // Reset if current check-out value is invalid
             const currentCheckout = new Date(checkoutInput.value);
-            if (checkoutInput.value &&
-                (currentCheckout < minDate || currentCheckout > maxDate || currentCheckout < checkInDate)) {
+            if (checkoutInput.value && currentCheckout < checkInDate) {
                 checkoutInput.value = '';
             }
         }
@@ -743,9 +716,6 @@ if (checkInInput) {
 
 // ✅ Validate departure date
 if (checkoutInput) {
-    checkoutInput.min = formatDate(minDate);
-    checkoutInput.max = formatDate(maxDate);
-
     checkoutInput.addEventListener("blur", function () {
         const inputVal = this.value;
 
@@ -755,13 +725,6 @@ if (checkoutInput) {
         const checkInDate = new Date(checkInInput.value);
 
         if (isNaN(checkoutDate)) return;
-
-        // Validate against allowed date range
-        if (checkoutDate < minDate || checkoutDate > maxDate) {
-            alert("प्रस्थान की तारीख 30 जून 2026 से 02 जुलाई 2026 के बीच होनी चाहिए");
-            this.value = '';
-            return;
-        }
 
         // Ensure checkout is not before checkin
         if (checkInInput.value && checkoutDate < checkInDate) {
