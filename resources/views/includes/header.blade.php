@@ -242,9 +242,14 @@ text-align: center;
 </div>
 
 <!-- Poster Section (Optional) -->
-<div class="poster-section">
-
-</div>
+<style>
+  .poster-section:empty {
+    display: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+</style>
+<div class="poster-section"></div>
 
 <!-- Bootstrap JS -->
 

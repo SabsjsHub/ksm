@@ -195,61 +195,138 @@
 
 
  
-<!-- Modal -->
-<!-- Modal -->
+<!-- Welcome & Schedule Modal -->
 <div class="modal fade" id="myModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
-        <div class="modal-content shadow-lg border-0 rounded-4">
+        <div class="modal-content shadow-lg border-0 rounded-4" style="overflow: hidden;">
             
             <!-- Header -->
-            <div class="modal-header bg-light border-bottom">
-                <h5 class="modal-title fw-bold text-primary">
-                    🌟 स्वागत है! 🌟
-                </h5>
-                <button type="button" class="btn-close" 
-                        data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-header border-0 text-white p-3 p-sm-4" style="background: linear-gradient(135deg, #7A1212 0%, #9E1B1B 50%, #680F0F 100%);">
+                <div>
+                    <h5 class="modal-title fw-bold text-warning mb-1" style="font-family: 'Poppins', sans-serif;">
+                        📌 विशेष सूचना एवं कार्यक्रम विवरण
+                    </h5>
+                    <div class="small text-white-50" style="font-size: 0.9rem;">
+                        📍 स्थान: <strong>बीकानेर (राजस्थान)</strong> | सत्र 2025-2027
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
 
             <!-- Body -->
-            <div class="modal-body p-3 p-sm-4" style="line-height: 1.7;">
-                <p class="fs-6 fs-sm-5 text-center fw-semibold text-primary mb-3">
-                    जय गुरु नाना 🙏 | जय गुरु राम 🙏
-                </p>
-
-                <p class="mb-4 small small-sm">
-                    श्री अखिल भारतवर्षीय साधुमार्गी जैन समता युवा संघ की कार्यकारिणी बैठक एवं विशेष आम सभा  <br>
-                                        <strong>📍 स्थान: बीकानेर में  </strong>प्रस्तावित हैं।
-
-                </p>
-
-                <!-- Sessions List -->
-                <div class="mb-4">
-                    <h6 class="fw-bold text-success fs-6 fs-sm-5">🔹 श्री अखिल भारतवर्षीय साधुमार्गी जैन समता युवा संघ संघ</h6>
-                    <ul class="list-group list-group-flush mb-3">
-                        <li class="list-group-item small">सत्र-1➡ </strong> 01 अगस्त 2026, दोपहर 4:30 बजे से</li>                   
-
-                       
-                    </ul>
-
-                    <h6 class="fw-bold text-danger fs-6 fs-sm-5">🔹 श्री अखिल भारतवर्षीय साधुमार्गी जैन समता युवा संघ विशेष आम सभा </h6>
-                    <ul class="list-group list-group-flush mb-3">
-                        <li class="list-group-item small">➡ </strong> 02 अगस्त 2026, सायं 5 :00 बजे से</li>     
-                    </ul>
-
-                   
+            <div class="modal-body p-3 p-sm-4" style="line-height: 1.6; background-color: #FAF6F0;">
+                
+                <!-- Spiritual Greeting -->
+                <div class="text-center mb-3">
+                    <span class="badge px-3 py-2 rounded-pill bg-white text-danger border shadow-sm fs-6 fw-bold" style="color: #8B1A1A !important;">
+                        🙏 जय गुरु नाना | जय गुरु राम 🙏
+                    </span>
                 </div>
 
-                <!-- Highlight Notice -->
-                <div class="alert alert-warning text-center fw-semibold small" role="alert">
-                    📝 कृपया <strong> 25 जुलाई 2026 </strong> तक अपने आगमन एवं प्रस्थान की जानकारी साझा करें <br>
-                    ताकि आवास-निवास की समुचित व्यवस्था की जा सके।
+                <!-- Poster Banner Image -->
+                <div class="text-center mb-4">
+                    <img src="{{ asset('images/ksm2.png') }}" class="img-fluid rounded-3 shadow-sm border" alt="विशेष सूचना एवं कार्यक्रम विवरण" style="max-height: 380px; width: auto; object-fit: contain;">
                 </div>
+
+                <!-- Schedule Section Heading -->
+                <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                    <h6 class="fw-bold m-0" style="color: #5A0E0E; font-size: 1.1rem;">
+                        🗓️ कार्यक्रम विवरण (Schedule & Sessions)
+                    </h6>
+                    <span class="badge bg-warning text-dark font-weight-bold">अधिवेशन 2026</span>
+                </div>
+
+                <!-- Session Cards Grid -->
+                <div class="row g-3 mb-4">
+                    
+                    <!-- Day 1: 11 Oct -->
+                    <div class="col-12">
+                        <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+                            <div class="card-header text-white fw-bold py-2 d-flex align-items-center justify-content-between" style="background-color: #8B1A1A !important;">
+                                <span>📅 11 अक्टूबर 2026 (रविवार) - कार्यसमिति बैठकें एवं आम सभा</span>
+                                <span class="badge bg-warning text-dark">दिन 1</span>
+                            </div>
+                            <div class="card-body p-3 bg-white">
+                                <!-- Shree Sangh -->
+                                <div class="mb-3 p-2 rounded bg-light border-start border-3 border-danger">
+                                    <strong class="text-danger d-block mb-1">🚩 श्री अखिल भारतवर्षीय साधुमार्गी जैन संघ (कार्यसमिति बैठक):</strong>
+                                    <div class="small text-dark">
+                                        • <strong>कार्यसमिति बैठक सत्र - 1:</strong> सुबह 11:55 बजे से<br>
+                                        • <strong>कार्यसमिति बैठक सत्र - 2:</strong> शाम 07:30 बजे से
+                                    </div>
+                                </div>
+                                <!-- Mahila Samiti -->
+                                <div class="mb-3 p-2 rounded bg-light border-start border-3 border-warning">
+                                    <strong class="text-warning-emphasis d-block mb-1" style="color: #9C6B00 !important;">🌸 श्री अ.भा. साधुमार्गी जैन महिला समिति:</strong>
+                                    <div class="small text-dark">
+                                        • <strong>कार्यसमिति बैठक:</strong> सुबह 11:55 बजे से<br>
+                                        • <strong>आम सभा:</strong> शाम 07:30 बजे से
+                                    </div>
+                                </div>
+                                <!-- Yuva Sangh -->
+                                <div class="p-2 rounded bg-light border-start border-3 border-primary">
+                                    <strong class="text-primary d-block mb-1">⚡ श्री अ.भा. साधुमार्गी जैन समता युवा संघ:</strong>
+                                    <div class="small text-dark">
+                                        • <strong>कार्यसमिति बैठक:</strong> सुबह 11:55 बजे से<br>
+                                        • <strong>आम सभा:</strong> शाम 07:30 बजे से
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Day 2: 12 Oct -->
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm rounded-3 overflow-hidden h-100">
+                            <div class="card-header bg-dark text-warning fw-bold py-2 d-flex align-items-center justify-content-between">
+                                <span>📅 12 अक्टूबर 2026 (सोमवार)</span>
+                                <span class="badge bg-warning text-dark">दिन 2</span>
+                            </div>
+                            <div class="card-body p-3 bg-white">
+                                <div class="mb-3 p-2 rounded bg-light border-start border-3 border-dark">
+                                    <strong class="text-dark d-block mb-1">🏛️ वार्षिक अधिवेशन (सत्र - 1):</strong>
+                                    <span class="small text-dark">सुबह 11:55 बजे से</span>
+                                </div>
+                                <div class="p-2 rounded bg-light border-start border-3 border-success">
+                                    <strong class="text-success d-block mb-1">🤝 संयुक्त आम सभा:</strong>
+                                    <span class="small text-dark">शाम 07:30 बजे से</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Day 3: 13 Oct -->
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm rounded-3 overflow-hidden h-100">
+                            <div class="card-header bg-dark text-warning fw-bold py-2 d-flex align-items-center justify-content-between">
+                                <span>📅 13 अक्टूबर 2026 (मंगलवार)</span>
+                                <span class="badge bg-warning text-dark">दिन 3</span>
+                            </div>
+                            <div class="card-body p-3 bg-white">
+                                <div class="p-2 rounded bg-light border-start border-3 border-danger">
+                                    <strong class="text-danger d-block mb-1">🏁 वार्षिक अधिवेशन (समापन सत्र / सत्र - 2):</strong>
+                                    <span class="small text-dark">सुबह 11:55 बजे से</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Highlight Notice Alert -->
+                <div class="alert alert-warning border-start border-4 border-warning text-dark text-center fw-semibold small mb-0 rounded-3" role="alert">
+                    📝 कृपया अपने <strong>आगमन एवं प्रस्थान की सटीक जानकारी</strong> फॉर्म में दर्ज करें ताकि आवास-निवास की समुचित व्यवस्था की जा सके।
+                </div>
+
             </div>
 
             <!-- Footer -->
-            <div class="modal-footer flex-column flex-sm-row">
-                <button type="button" class="btn btn-danger w-100 w-sm-auto px-4" data-bs-dismiss="modal">❌ Close</button>
+            <div class="modal-footer bg-light p-3 justify-content-center">
+                <button type="button" class="btn btn-warning fw-bold px-4 py-2 rounded-3 text-dark shadow-sm" data-bs-dismiss="modal">
+                    ✍️ पंजीकरण फॉर्म भरें / Proceed to Form
+                </button>
             </div>
+
         </div>
     </div>
 </div>
