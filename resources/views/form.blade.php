@@ -577,7 +577,7 @@
 
                                     <div class="col-md-4 mb-3">
                                         <label class="form-label fw-semibold">आगमन की दिनांक <span style="color: red;">*</span></label>
-                                        <input type="date" name="check_in_date" class="form-control shadow-sm rounded">
+                                        <input type="date" name="check_in_date" class="form-control shadow-sm rounded" min="2026-10-10" max="2026-10-13">
                                     </div>
 
 
@@ -588,7 +588,7 @@
 
                                     <div class="col-md-4 mb-3">
                                         <label class="form-label fw-semibold">प्रस्थान की दिनांक<span style="color: red;">*</span></label>
-                                        <input type="date" name="check_out_date" class="form-control shadow-sm rounded">
+                                        <input type="date" name="check_out_date" class="form-control shadow-sm rounded" min="2026-10-10" max="2026-10-13">
                                     </div>
 
 
@@ -766,49 +766,70 @@
 
 
 
+const MIN_EVENT_DATE = "2026-10-10";
+const MAX_EVENT_DATE = "2026-10-13";
+
 let checkInInput = document.querySelector("input[name='check_in_date']");
 let checkoutInput = document.querySelector("input[name='check_out_date']");
 
+function enforceDateLimits(input, labelName) {
+    if (!input || !input.value) return true;
+    const val = input.value;
+    if (val < MIN_EVENT_DATE || val > MAX_EVENT_DATE) {
+        Swal.fire({
+            icon: "error",
+            title: "अमान्य दिनांक!",
+            text: `${labelName} केवल 10 अक्टूबर 2026 से 13 अक्टूबर 2026 के बीच ही चुनी जा सकती है।`,
+            confirmButtonText: "ठीक है"
+        }).then(() => {
+            input.value = "";
+        });
+        input.value = "";
+        return false;
+    }
+    return true;
+}
+
 if (checkInInput) {
-    // ✅ Validate arrival date on blur
-    checkInInput.addEventListener("blur", function () {
-        const inputVal = this.value;
+    checkInInput.setAttribute("min", MIN_EVENT_DATE);
+    checkInInput.setAttribute("max", MAX_EVENT_DATE);
 
-        // Only validate if full date format is entered
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(inputVal)) return;
+    ["change", "blur", "input"].forEach(eventType => {
+        checkInInput.addEventListener(eventType, function () {
+            if (!this.value) return;
+            if (!enforceDateLimits(this, "आगमन की दिनांक")) return;
 
-        const checkInDate = new Date(inputVal);
-
-        if (isNaN(checkInDate)) return;
-
-        if (checkoutInput) {
-            // Reset if current check-out value is invalid
-            const currentCheckout = new Date(checkoutInput.value);
-            if (checkoutInput.value && currentCheckout < checkInDate) {
-                checkoutInput.value = '';
+            if (checkoutInput) {
+                checkoutInput.setAttribute("min", this.value || MIN_EVENT_DATE);
+                if (checkoutInput.value && checkoutInput.value < this.value) {
+                    checkoutInput.value = "";
+                }
             }
-        }
+        });
     });
 }
 
-// ✅ Validate departure date
 if (checkoutInput) {
-    checkoutInput.addEventListener("blur", function () {
-        const inputVal = this.value;
+    checkoutInput.setAttribute("min", MIN_EVENT_DATE);
+    checkoutInput.setAttribute("max", MAX_EVENT_DATE);
 
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(inputVal)) return;
+    ["change", "blur", "input"].forEach(eventType => {
+        checkoutInput.addEventListener(eventType, function () {
+            if (!this.value) return;
+            if (!enforceDateLimits(this, "प्रस्थान की दिनांक")) return;
 
-        const checkoutDate = new Date(inputVal);
-        const checkInDate = new Date(checkInInput.value);
-
-        if (isNaN(checkoutDate)) return;
-
-        // Ensure checkout is not before checkin
-        if (checkInInput.value && checkoutDate < checkInDate) {
-            alert("प्रस्थान की तारीख आगमन की तारीख से पहले नहीं हो सकती");
-            this.value = '';
-            return;
-        }
+            if (checkInInput && checkInInput.value && this.value < checkInInput.value) {
+                Swal.fire({
+                    icon: "error",
+                    title: "अमान्य दिनांक!",
+                    text: "प्रस्थान की तारीख आगमन की तारीख से पहले नहीं हो सकती।",
+                    confirmButtonText: "ठीक है"
+                }).then(() => {
+                    this.value = "";
+                });
+                this.value = "";
+            }
+        });
     });
 }
 
