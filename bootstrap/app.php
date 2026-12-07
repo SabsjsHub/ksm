@@ -10,9 +10,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->alias([
+            'super_admin' => \App\Http\Middleware\SuperAdminMiddleware::class,
+            'calling_report' => \App\Http\Middleware\CallingReportMiddleware::class,
+        ]);
         $middleware->validateCsrfTokens(except: [
             '/submit-form',
             '/check-duplicate',
+            '/check-duplicate-phone',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

@@ -487,17 +487,51 @@
     }
 </style>    
 
+@php
+    $evDefaults = \App\Models\Event::defaultTemplateAttributes();
+    $evLocation = $event?->location ?: $evDefaults['location'];
+    $evDisplayDate = $event?->display_date ?: $evDefaults['display_date'];
+    $evTitle = $event?->title ?: $evDefaults['title'];
+
+    $homeLiveBadge = $event?->home_live_badge ?: ('ऑनलाइन पंजीकरण प्रारंभ • 📍 ' . $evLocation . ' • 📅 ' . $evDisplayDate);
+    $homeHeroTitle = $event?->home_hero_title ?: $evTitle;
+    $homeHeroDesc = $event?->home_hero_description ?: ('श्री अखिल भारतवर्षीय साधुमार्गी जैन संघ द्वारा ' . $evLocation . ' में आयोजित ' . $evTitle . ' में भाग लेने हेतु सभी आमंत्रित प्रतिनिधि कृपया अपना ऑनलाइन पंजीकरण पूर्ण करें।');
+    $homeCard1Label = $event?->home_card1_label ?: $evDefaults['home_card1_label'];
+    $homeCard1Value = $event?->home_card1_value ?: $evLocation;
+    $homeCard2Label = $event?->home_card2_label ?: $evDefaults['home_card2_label'];
+    $homeCard2Value = $event?->home_card2_value ?: $evDisplayDate;
+    $homeCard3Label = $event?->home_card3_label ?: $evDefaults['home_card3_label'];
+    $homeCard3Value = $event?->home_card3_value ?: $evDefaults['home_card3_value'];
+    $homeCtaText = $event?->home_cta_text ?: $evDefaults['home_cta_text'];
+    $homeCtaSubtext = $event?->home_cta_subtext ?: $evDefaults['home_cta_subtext'];
+
+    $showBanner1 = $event ? (bool) $event->show_home_banner_1 : true;
+    $banner1 = $event ? $event->home_banner_1 : $evDefaults['home_banner_1'];
+    $banner1Title = $event?->home_banner_1_title ?: $evDefaults['home_banner_1_title'];
+
+    $showBanner2 = $event ? (bool) $event->show_home_banner_2 : true;
+    $banner2 = $event ? $event->home_banner_2 : $evDefaults['home_banner_2'];
+    $banner2Heading = $event?->home_banner_2_heading ?: $evDefaults['home_banner_2_heading'];
+    $banner2Badge = $event?->home_banner_2_badge ?? $evDefaults['home_banner_2_badge'];
+
+    $showBanner3 = $event ? (bool) $event->show_home_banner_3 : true;
+    $banner3 = $event ? $event->home_banner_3 : $evDefaults['home_banner_3'];
+    $banner3Heading = $event?->home_banner_3_heading ?: $evDefaults['home_banner_3_heading'];
+@endphp
+
 <!-- Main Wrapper -->
 <main class="ksm-main-wrapper">
 
     <!-- ==========================================================================
-         HERO EVENT BANNER (ksm1.png)
+         HERO EVENT BANNER (Image 1)
          ========================================================================== -->
-    <section class="ksm-hero-banner-container">
-        <div class="ksm-banner-card ksm-clickable-image" data-img-src="{{ asset('images/ksm1.png') }}" data-img-title="संघ समर्पणा महोत्सव एवं वार्षिक अधिवेशन">
-            <img src="{{ asset('images/ksm1.png') }}" class="img-fluid" alt="संघ समर्पणा महोत्सव एवं वार्षिक अधिवेशन">
-        </div>
-    </section>
+    @if($showBanner1 && $banner1)
+        <section class="ksm-hero-banner-container">
+            <div class="ksm-banner-card ksm-clickable-image" data-img-src="{{ asset($banner1) }}" data-img-title="{{ $banner1Title }}">
+                <img src="{{ asset($banner1) }}" class="img-fluid" alt="{{ $banner1Title }}">
+            </div>
+        </section>
+    @endif
 
     <!-- ==========================================================================
          MAIN REGISTRATION HERO BLOCK (ULTRA PROFESSIONAL CENTERPIECE)
@@ -508,17 +542,17 @@
                 <!-- Status & Location Badge Bar -->
                 <div class="ksm-reg-live-badge">
                     <span class="ksm-pulse-dot"></span>
-                    <span>ऑनलाइन पंजीकरण प्रारंभ • 📍 बीकानेर (राजस्थान) • 📅 11-13 अक्टूबर 2026</span>
+                    <span>{{ $homeLiveBadge }}</span>
                 </div>
 
                 <!-- Main Heading -->
                 <h1 class="ksm-reg-title">
-                    कार्यसमिति बैठक (सत्र 2025-2027)
+                    {{ $homeHeroTitle }}
                 </h1>
 
                 <!-- Description -->
                 <p class="ksm-reg-desc">
-                    श्री अखिल भारतवर्षीय साधुमार्गी जैन संघ द्वारा बीकानेर में आयोजित कार्यसमिति बैठक एवं अधिवेशन में भाग लेने हेतु सभी आमंत्रित प्रतिनिधि कृपया अपना ऑनलाइन पंजीकरण पूर्ण करें।
+                    {{ $homeHeroDesc }}
                 </p>
 
                 <!-- Feature Micro-Cards Grid -->
@@ -528,8 +562,8 @@
                             <i class="bi bi-geo-alt-fill"></i>
                         </div>
                         <div class="ksm-feature-info">
-                            <div class="ksm-feature-label">आयोजन स्थल</div>
-                            <div class="ksm-feature-value">बीकानेर (राज.)</div>
+                            <div class="ksm-feature-label">{{ $homeCard1Label }}</div>
+                            <div class="ksm-feature-value">{{ $homeCard1Value }}</div>
                         </div>
                     </div>
 
@@ -538,8 +572,8 @@
                             <i class="bi bi-calendar2-week-fill"></i>
                         </div>
                         <div class="ksm-feature-info">
-                            <div class="ksm-feature-label">आयोजन तिथि</div>
-                            <div class="ksm-feature-value">11 - 13 अक्टूबर 2026</div>
+                            <div class="ksm-feature-label">{{ $homeCard2Label }}</div>
+                            <div class="ksm-feature-value">{{ $homeCard2Value }}</div>
                         </div>
                     </div>
 
@@ -548,8 +582,8 @@
                             <i class="bi bi-person-check-fill"></i>
                         </div>
                         <div class="ksm-feature-info">
-                            <div class="ksm-feature-label">डिजिटल प्रक्रिया</div>
-                            <div class="ksm-feature-value">त्वरित फॉर्म & पुष्टि</div>
+                            <div class="ksm-feature-label">{{ $homeCard3Label }}</div>
+                            <div class="ksm-feature-value">{{ $homeCard3Value }}</div>
                         </div>
                     </div>
                 </div>
@@ -559,48 +593,56 @@
             <div class="col-lg-4 text-center text-lg-end">
                 <a href="{{ route('form') }}" class="ksm-btn-registration">
                     <i class="bi bi-pencil-square fs-2"></i>
-                    <span>पंजीकरण करें</span>
+                    <span>{{ $homeCtaText }}</span>
                     <i class="bi bi-arrow-right-circle-fill fs-3 d-none d-sm-inline"></i>
                 </a>
-                <div class="mt-2 text-white-50 small" style="font-size: 0.85rem;">
-                    🔒 अधिकृत साधुमार्गी ऑनलाइन पंजीकरण
-                </div>
+                @if($homeCtaSubtext)
+                    <div class="mt-2 text-white-50 small" style="font-size: 0.85rem;">
+                        {{ $homeCtaSubtext }}
+                    </div>
+                @endif
             </div>
         </div>
     </section>
 
     <!-- ==========================================================================
-         SPECIAL NOTICE & MEETING DETAILS (ksm2.png)
+         SPECIAL NOTICE & MEETING DETAILS (Image 2)
          ========================================================================== -->
-    <section class="ksm-content-card">
-        <div class="ksm-card-header-bar">
-            <h2 class="ksm-card-header-title">
-                <i class="bi bi-megaphone-fill"></i>
-                <span>विशेष सूचना एवं कार्यक्रम विवरण</span>
-            </h2>
-            <span class="badge bg-danger px-3 py-2 rounded-pill" style="font-size: 0.8rem; background-color: var(--ksm-crimson) !important;">
-                महत्वपूर्ण
-            </span>
-        </div>
-        <div class="ksm-image-showcase ksm-clickable-image" data-img-src="{{ asset('images/ksm2.png') }}" data-img-title="विशेष सूचना एवं कार्यक्रम विवरण">
-            <img src="{{ asset('images/ksm2.png') }}" alt="विशेष सूचना एवं विवरण" class="img-fluid">
-        </div>
-    </section>
+    @if($showBanner2 && $banner2)
+        <section class="ksm-content-card">
+            <div class="ksm-card-header-bar">
+                <h2 class="ksm-card-header-title">
+                    <i class="bi bi-megaphone-fill"></i>
+                    <span>{{ $banner2Heading }}</span>
+                </h2>
+                @if($banner2Badge)
+                    <span class="badge bg-danger px-3 py-2 rounded-pill" style="font-size: 0.8rem; background-color: var(--ksm-crimson) !important;">
+                        {{ $banner2Badge }}
+                    </span>
+                @endif
+            </div>
+            <div class="ksm-image-showcase ksm-clickable-image" data-img-src="{{ asset($banner2) }}" data-img-title="{{ $banner2Heading }}">
+                <img src="{{ asset($banner2) }}" alt="{{ $banner2Heading }}" class="img-fluid">
+            </div>
+        </section>
+    @endif
 
     <!-- ==========================================================================
-         ORGANIZERS & PATRONS BANNER (ksm3.png)
+         ORGANIZERS & PATRONS BANNER (Image 3)
          ========================================================================== -->
-    <section class="ksm-content-card">
-        <div class="ksm-card-header-bar">
-            <h2 class="ksm-card-header-title">
-                <i class="bi bi-award-fill"></i>
-                <span>आयोजक एवं निवेदक</span>
-            </h2>
-        </div>
-        <div class="ksm-image-showcase ksm-clickable-image" data-img-src="{{ asset('images/ksm3.png') }}" data-img-title="आयोजक एवं निवेदक">
-            <img src="{{ asset('images/ksm3.png') }}" alt="निवेदक एवं आयोजक" class="img-fluid">
-        </div>
-    </section>
+    @if($showBanner3 && $banner3)
+        <section class="ksm-content-card">
+            <div class="ksm-card-header-bar">
+                <h2 class="ksm-card-header-title">
+                    <i class="bi bi-award-fill"></i>
+                    <span>{{ $banner3Heading }}</span>
+                </h2>
+            </div>
+            <div class="ksm-image-showcase ksm-clickable-image" data-img-src="{{ asset($banner3) }}" data-img-title="{{ $banner3Heading }}">
+                <img src="{{ asset($banner3) }}" alt="{{ $banner3Heading }}" class="img-fluid">
+            </div>
+        </section>
+    @endif
 
 </main>
 

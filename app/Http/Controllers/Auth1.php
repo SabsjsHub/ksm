@@ -23,8 +23,20 @@ class Auth1 extends Controller
         ]);
 
         // Attempt to authenticate the user
-        if (Auth::attempt(['email' => $request->email, 'password' => $request->password])) {
-            // If successful, redirect to the dashboard
+        if (Auth::attempt(['email' => $request->email, 'password' => $request->password], $request->boolean('remember'))) {
+            if (!Auth::user()->is_active) {
+                Auth::logout();
+                return back()->withErrors([
+                    'email' => 'Your account is currently deactivated. Please contact Super Admin.',
+                ]);
+            }
+
+            $request->session()->regenerate();
+
+            if (Auth::user()->isOfficeStaff()) {
+                return redirect()->route('admin.calling.index');
+            }
+
             return redirect()->route('admin.dashboard');
         } else {
             // If authentication fails, redirect back with an error message

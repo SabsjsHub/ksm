@@ -16,6 +16,12 @@ use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth1;
 use App\Http\Controllers\Admin\NewsController;
+use App\Http\Controllers\Admin\EventController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\OfficeCallingController;
+use App\Http\Controllers\Admin\PostController;
+use App\Models\Event;
+use App\Models\Post;
 use App\Models\FamilyBooking;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\RoomReportController;
@@ -30,6 +36,42 @@ Route::post('/vip-checkout/{id}', [FormController::class, 'checkout'])->name('vi
 Route::get('/admin/news/create', [NewsController::class, 'create'])->name('admin.news.create');
 Route::post('/admin/news/store', [NewsController::class, 'store'])->name('admin.news.store');
 Route::patch('/admin/news/toggle/{id}', [NewsController::class, 'toggle'])->name('admin.news.toggle');
+
+Route::middleware(['auth', 'super_admin'])->prefix('admin/events')->name('admin.events.')->group(function () {
+    Route::get('/', [EventController::class, 'index'])->name('index');
+    Route::get('/create', [EventController::class, 'create'])->name('create');
+    Route::post('/', [EventController::class, 'store'])->name('store');
+    Route::get('/{id}/edit', [EventController::class, 'edit'])->name('edit');
+    Route::put('/{id}', [EventController::class, 'update'])->name('update');
+    Route::post('/{id}/activate', [EventController::class, 'activate'])->name('activate');
+    Route::post('/{id}/toggle-registration', [EventController::class, 'toggleRegistration'])->name('toggle-registration');
+    Route::delete('/{id}', [EventController::class, 'destroy'])->name('destroy');
+});
+
+Route::middleware(['auth', 'super_admin'])->prefix('admin/users')->name('admin.users.')->group(function () {
+    Route::get('/', [UserController::class, 'index'])->name('index');
+    Route::get('/create', [UserController::class, 'create'])->name('create');
+    Route::post('/', [UserController::class, 'store'])->name('store');
+    Route::get('/{id}/edit', [UserController::class, 'edit'])->name('edit');
+    Route::put('/{id}', [UserController::class, 'update'])->name('update');
+    Route::delete('/{id}', [UserController::class, 'destroy'])->name('destroy');
+});
+
+Route::middleware(['auth', 'super_admin'])->prefix('admin/posts')->name('admin.posts.')->group(function () {
+    Route::get('/', [PostController::class, 'index'])->name('index');
+    Route::post('/', [PostController::class, 'store'])->name('store');
+    Route::put('/{id}', [PostController::class, 'update'])->name('update');
+    Route::post('/{id}/toggle', [PostController::class, 'toggle'])->name('toggle');
+    Route::delete('/{id}', [PostController::class, 'destroy'])->name('destroy');
+});
+
+Route::middleware('auth')->prefix('admin/office-calling')->name('admin.calling.')->group(function () {
+    Route::get('/', [OfficeCallingController::class, 'index'])->name('index');
+    Route::post('/store', [OfficeCallingController::class, 'store'])->name('store');
+});
+
+Route::middleware(['auth', 'calling_report'])->get('/admin/calling-report', [OfficeCallingController::class, 'report'])
+    ->name('admin.calling.report');
 
 
 
@@ -63,8 +105,8 @@ Route::get('/get-family-members/{id}', function ($id) {
 
 
 
-Route::get('/export-forms', [FormController::class, 'exportForms'])->name('forms.export');
-Route::get('/export-forms-detail', [FormController::class, 'exportFormsDetail'])->name('forms.export.detail');
+Route::get('/export-forms', [FormController::class, 'exportForms'])->middleware('auth')->name('forms.export');
+Route::get('/export-forms-detail', [FormController::class, 'exportFormsDetail'])->middleware('auth')->name('forms.export.detail');
 
 
 Route::get('/group-bookings', [GroupBookingController::class, 'index'])->name('group.booking');
@@ -86,19 +128,27 @@ Route::get('/admin/group-booking/{id}/members', [GroupBookingController::class, 
 Route::get('/', [HomeController::class, 'index'])->name('home');//home page ke liye
 
 
-Route::get('/form', function () {
+Route::get('/form', function (Request $request) {
+    $event = $request->filled('event_id')
+        ? Event::find($request->event_id)
+        : Event::getActiveEvent();
+
     $status = \Illuminate\Support\Facades\Storage::disk('local')->get('registration_status.txt') ?? 'open';
-    if ($status === 'closed') {
-        return view('registration_closed');
+    if ($status === 'closed' || !$event || !$event->is_active || !$event->is_registration_open) {
+        return view('registration_closed', compact('event'));
     }
-    return view('form');
+
+    $posts = Post::activeOrdered();
+    return view('form', compact('event', 'posts'));
 })->name('form');//form view ke liye
 
 Route::get('/registration-closed', function () {
     return view('registration_closed');
 })->name('registration.closed');//registration closed page
 
-Route::post('/admin/toggle-registration', [App\Http\Controllers\DashboardController::class, 'toggleRegistration'])->name('admin.toggle.registration');
+Route::post('/admin/toggle-registration', [App\Http\Controllers\DashboardController::class, 'toggleRegistration'])
+    ->middleware(['auth', 'super_admin'])
+    ->name('admin.toggle.registration');
 Route::post('/submit-form', [FormController::class, 'store']);
 
 // CSRF Token Refresh Route
@@ -108,7 +158,7 @@ Route::get('/refresh-csrf', function () {
 
 Route::post('/submit-travel-form', [FormController::class, 'storeTravel']);
 
-Route::get('/admin/forms', [FormController::class, 'index'])->name('admin.forms');
+Route::get('/admin/forms', [FormController::class, 'index'])->middleware('auth')->name('admin.forms');
 
 
 Route::get('/family-booking', [FamilyBookingController::class, 'index'])
@@ -135,13 +185,14 @@ Route::get('/form_data_dar', function () {
 })->middleware('auth')->name('form_data_dar');
 
 
-Route::get('/formsreport', [FormController::class, 'index'])->name('forms.index');
+Route::get('/formsreport', [FormController::class, 'index'])->middleware('auth')->name('forms.index');
 Route::post('/forms', [FormController::class, 'store'])->name('forms.store');
-Route::get('/forms/{id}/edit', [FormController::class, 'edit'])->name('forms.edit');
-Route::put('/forms/{id}', [FormController::class, 'update'])->name('forms.update');
-Route::delete('/forms/{id}', [FormController::class, 'destroy'])->name('forms.destroy');
+Route::get('/forms/{id}/edit', [FormController::class, 'edit'])->middleware('auth')->name('forms.edit');
+Route::put('/forms/{id}', [FormController::class, 'update'])->middleware('auth')->name('forms.update');
+Route::delete('/forms/{id}', [FormController::class, 'destroy'])->middleware('auth')->name('forms.destroy');
 Route::post('/submit-form', [FormController::class, 'store']);
 Route::post('/check-duplicate', [FormController::class, 'checkDuplicate']);
+Route::post('/check-duplicate-phone', [FormController::class, 'checkDuplicatePhone']);
 
 Route::get('/thank-you/{booking_id?}', function ($booking_id = null) {
     return view('thankyou', compact('booking_id'));
@@ -149,37 +200,28 @@ Route::get('/thank-you/{booking_id?}', function ($booking_id = null) {
 
 
 
-Route::get('/hotels', [HotelController::class, 'index'])
-    ->middleware('auth')
-    ->name('hotel.index');
-Route::get('/hotels/create', [HotelController::class, 'create'])->name('hotel.create');
-Route::post('/hotels/store', [HotelController::class, 'store'])->name('hotel.store');
-Route::get('/hotels/{id}', [HotelController::class, 'show'])->name('hotel.show');
-Route::get('/hotels/{id}/edit', [HotelController::class, 'edit'])->name('hotel.edit');
-Route::put('/hotels/{id}', [HotelController::class, 'update'])->name('hotel.update');
-Route::delete('/hotels/{id}', [HotelController::class, 'destroy'])->name('hotel.destroy');
-Route::get('/hotels/{hotel}/rooms', [RoomController::class, 'create'])->name('room.create');
-Route::post('/hotels/rooms/store', [RoomController::class, 'store'])->name('room.store');
-Route::get('/hotel/{id}/actions', [HotelController::class, 'actions'])->name('hotel.actions');
-Route::get('/hotel/{id}/availability', [RoomController::class, 'availability'])->name('room.availability'); 
+Route::middleware(['auth', 'super_admin'])->group(function () {
+    Route::get('/hotels', [HotelController::class, 'index'])->name('hotel.index');
+    Route::get('/hotels/create', [HotelController::class, 'create'])->name('hotel.create');
+    Route::post('/hotels/store', [HotelController::class, 'store'])->name('hotel.store');
+    Route::get('/hotels/{id}', [HotelController::class, 'show'])->name('hotel.show');
+    Route::get('/hotels/{id}/edit', [HotelController::class, 'edit'])->name('hotel.edit');
+    Route::put('/hotels/{id}', [HotelController::class, 'update'])->name('hotel.update');
+    Route::delete('/hotels/{id}', [HotelController::class, 'destroy'])->name('hotel.destroy');
+    Route::get('/hotels/{hotel}/rooms', [RoomController::class, 'create'])->name('room.create');
+    Route::post('/hotels/rooms/store', [RoomController::class, 'store'])->name('room.store');
+    Route::get('/hotel/{id}/actions', [HotelController::class, 'actions'])->name('hotel.actions');
+    Route::get('/hotel/{id}/availability', [RoomController::class, 'availability'])->name('room.availability');
+
+    Route::post('/allot-room-process', [RoomAllotmentController::class, 'processAllotment'])->name('allot.room.process');
+    Route::get('/room-allotment', [RoomAllotmentController::class, 'showRoomAllotmentPage'])->name('room.allotment.page');
+    Route::post('/get-rooms', [RoomAllotmentController::class, 'getHotelRooms'])->name('get.hotel.rooms');
+    Route::get('/alot-room', [RoomAllotmentController::class, 'show'])->name('alot.room');
+    Route::post('/alot-room-store', [RoomAllotmentController::class, 'store'])->name('alot.room.store');
+});
 
 Route::get('/booking', [BookingController::class, 'index'])->name('booking.index');
 Route::post('/booking', [BookingController::class, 'store'])->name('booking.store');
-
-
-
-Route::post('/allot-room-process', [RoomAllotmentController::class, 'processAllotment'])->name('allot.room.process');
-Route::get('/room-allotment', [RoomAllotmentController::class, 'showRoomAllotmentPage'])->name('room.allotment.page');
-Route::post('/get-rooms', [RoomAllotmentController::class, 'getHotelRooms'])->name('get.hotel.rooms');
-// Show hotel selection page
-Route::get('/room-allotment', [RoomAllotmentController::class, 'showRoomAllotmentPage'])->name('room.allotment.page');
-
-// Get rooms for the selected hotel
-Route::post('/get-rooms', [RoomAllotmentController::class, 'getHotelRooms'])->name('get.hotel.rooms');
-
-
-Route::get('/alot-room', [RoomAllotmentController::class, 'show'])->name('alot.room');
-Route::post('/alot-room-store', [RoomAllotmentController::class, 'store'])->name('alot.room.store');
 
 
 
@@ -219,18 +261,20 @@ Route::get('/get-hotel-details/{id}', [HotelController::class, 'getHotelDetails'
 Route::get('/get-all-hotels', [HotelController::class, 'getAllHotels']);
 Route::get('hotels/download-excel', [HotelController::class, 'exportHotelsExcel'])->name('hotels.download.excel');
 
-Route::get('/admin/room-features-page', [AdminController::class, 'showRoomFeatureOnlyPage']);
-Route::get('/admin/room-features/{hotelId}', [AdminController::class, 'hotelRoomFeatures']);
-Route::get('/admin/export-room-features/{hotelId}', [AdminController::class, 'exportRoomFeatures']);
+Route::middleware(['auth', 'super_admin'])->group(function () {
+    Route::get('/admin/room-features-page', [AdminController::class, 'showRoomFeatureOnlyPage']);
+    Route::get('/admin/room-features/{hotelId}', [AdminController::class, 'hotelRoomFeatures']);
+    Route::get('/admin/export-room-features/{hotelId}', [AdminController::class, 'exportRoomFeatures']);
 
-Route::get('/admin/reports', function () {
-    return view('admin.reports');
-})->name('admin.reports');
+    Route::get('/admin/reports', function () {
+        return view('admin.reports');
+    })->name('admin.reports');
 
-
-Route::get('/admin/room-report', [App\Http\Controllers\Admin\RoomReportController::class, 'index'])->name('admin.room.report');
-
-Route::get('/admin/room-report/export', [App\Http\Controllers\Admin\RoomReportController::class, 'export'])->name('admin.room.report.export');
+    Route::get('/admin/room-report', [App\Http\Controllers\Admin\RoomReportController::class, 'index'])->name('admin.room.report');
+    Route::get('/admin/room-report/export', [App\Http\Controllers\Admin\RoomReportController::class, 'export'])->name('admin.room.report.export');
+    Route::get('/admin/room-booking-report', [RoomReportController::class, 'roomBookingReport'])->name('admin.room.booking.report');
+    Route::get('/admin/room-booking-report/pdf', [RoomReportController::class, 'roomBookingReportPdf'])->name('admin.room.booking.report.pdf');
+});
 
 
 Route::get('/export/family-members', [FamilyBookingController::class, 'exportFamilyWithMembers'])->name('family.members.export');
@@ -257,8 +301,4 @@ Route::delete('/room-category/delete/{id}', [RoomController::class, 'destroy'])-
 
 Route::get('/room-features/edit/{category_id}/{hotel_id}', [RoomController::class, 'editRoomFeatures'])->name('room-features.edit');
 Route::post('/room-features/update', [RoomController::class, 'updateRoomFeatures'])->name('room-features.update');
-
-
-Route::get('/admin/room-booking-report', [RoomReportController::class, 'roomBookingReport'])->name('admin.room.booking.report');
-Route::get('/admin/room-booking-report/pdf', [RoomReportController::class, 'roomBookingReportPdf'])->name('admin.room.booking.report.pdf');
 

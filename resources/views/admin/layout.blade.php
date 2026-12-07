@@ -3,611 +3,740 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Admin Dashboard</title>
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
+  <title>@yield('title', 'Admin Console') | SABSJS आवास-निवास</title>
+
+  <!-- Fonts: Inter + Noto Sans Devanagari -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Bootstrap & Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
 
   <style>
-    :root{
-      --sidebar-w: 280px;
-      --header-h: 70px;
-      --footer-h: 52px;
-      
-      /* Vibrant Gradients */
-      --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-      --gradient-success: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-      --gradient-dark: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
-      --gradient-sunset: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-      --gradient-ocean: linear-gradient(135deg, #2e3192 0%, #1bffff 100%);
-      --gradient-purple: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
-      
-      --muted-bg: #f8f9fc;
-      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
-      --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.12);
-      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.15);
-    }
-    
-    *{box-sizing:border-box; margin:0; padding:0;}
-    
-    html,body{
-      height:100%;
-      font-family: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif;
-      background: var(--muted-bg);
-      color:#1e293b;
+    :root {
+      --sidebar-w: 264px;
+      --header-h: 64px;
+      --footer-h: 48px;
+
+      /* Enterprise Material Design 3 Tokens */
+      --md-primary: #1a73e8;
+      --md-primary-hover: #1557b0;
+      --md-primary-soft: #e8f0fe;
+      --md-primary-border: #d2e3fc;
+
+      --md-surface: #ffffff;
+      --md-surface-subtle: #f8fafc;
+      --md-canvas: #f4f6f9;
+      --md-border: #e2e8f0;
+      --md-border-strong: #cbd5e1;
+
+      --md-text: #0f172a;
+      --md-text-secondary: #475569;
+      --md-text-muted: #64748b;
+
+      --md-success: #137333;
+      --md-success-soft: #e6f4ea;
+      --md-warning: #b06000;
+      --md-warning-soft: #fef7e0;
+      --md-danger: #c5221f;
+      --md-danger-soft: #fce8e6;
+      --md-info: #0284c7;
+      --md-info-soft: #e0f2fe;
+
+      --md-shadow-1: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --md-shadow-2: 0 4px 12px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.05);
+      --md-radius: 12px;
+      --md-radius-sm: 8px;
     }
 
-    /* ============ SIDEBAR ============ */
+    * { box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--md-canvas);
+      color: var(--md-text);
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* ============ NAVIGATION DRAWER (SIDEBAR) ============ */
     .sidebar {
       position: fixed;
       left: 0; top: 0; bottom: 0;
       width: var(--sidebar-w);
-      background: var(--gradient-dark);
-      color: #ffffff;
-      padding: 24px 16px;
-      transition: transform .35s cubic-bezier(0.4, 0, 0.2, 1), width .35s cubic-bezier(0.4, 0, 0.2, 1);
+      background: var(--md-surface);
+      border-right: 1px solid var(--md-border);
+      color: var(--md-text);
+      display: flex;
+      flex-direction: column;
+      transition: transform .25s cubic-bezier(0.4, 0, 0.2, 1);
       z-index: 1200;
-      overflow: hidden;
-      box-shadow: 4px 0 24px rgba(30, 60, 114, 0.3);
-    }
-    
-    .sidebar.closed { 
-      transform: translateX(-100%); 
     }
 
-    .sidebar-body {
-      height: calc(100vh - 60px);
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding-bottom: 60px;
-      padding-right: 8px;
+    .sidebar.closed {
+      transform: translateX(-100%);
     }
 
-    /* Brand Section */
-    .brand-compact { 
-      display:flex;
-      align-items:center;
-      gap:14px;
-      padding: 16px 12px;
-      margin-bottom: 20px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+    .brand-compact {
+      height: var(--header-h);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--md-border);
+      flex-shrink: 0;
     }
-    
-    .brand-compact img{ 
-      width:52px;
-      height:52px;
-      border-radius:12px;
-      object-fit:cover;
-      border:2px solid rgba(255, 255, 255, 0.2);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-      background: white;
-      padding: 4px;
+
+    .brand-compact img {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      object-fit: contain;
+      border: 1px solid var(--md-border);
+      background: #fff;
+      padding: 2px;
     }
-    
-    .brand-compact .title { 
-      font-weight:700; 
-      font-size:15px; 
-      color:#ffffff; 
-      letter-spacing:0.3px;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+
+    .brand-compact .title {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--md-text);
+      line-height: 1.2;
     }
-    
-    .brand-compact .sub { 
-      font-size:12px; 
-      color:rgba(255, 255, 255, 0.75);
+
+    .brand-compact .sub {
+      font-size: 11px;
+      color: var(--md-text-muted);
       font-weight: 500;
     }
 
-    /* Menu Sections */
-    .sidebar .menu { margin-top:8px; }
-    
-    .menu-section { 
-      margin-top:16px; 
-      padding-top:8px;
-    }
-    
-    .menu-section:first-child {
-      margin-top: 0;
-      padding-top: 0;
-    }
-    
-    .menu-section > div:first-child {
-      font-size:11px;
-      color:rgba(255, 255, 255, 0.5);
-      font-weight:700;
-      margin-bottom:10px;
-      padding: 0 12px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-    
-    /* Menu Items */
-    .menu .menu-item {
-      display:flex;
-      align-items:center;
-      gap:12px;
-      padding:12px 14px;
-      border-radius:10px;
-      color:rgba(255, 255, 255, 0.9);
-      text-decoration:none;
-      font-weight:600;
-      font-size:14px;
-      margin-bottom:6px;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      position: relative;
-      overflow: hidden;
-    }
-    
-    .menu .menu-item::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 0;
-      height: 100%;
-      width: 3px;
-      background: var(--gradient-sunset);
-      transform: scaleY(0);
-      transition: transform 0.3s ease;
-    }
-    
-    .menu .menu-item:hover { 
-      background: rgba(255, 255, 255, 0.12);
-      color:#fff;
-      transform: translateX(4px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    }
-    
-    .menu .menu-item:hover::before {
-      transform: scaleY(1);
-    }
-    
-    .menu .menu-item.active {
-      background: rgba(255, 255, 255, 0.15);
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    }
-    
-    .menu .menu-item.active::before {
-      transform: scaleY(1);
-    }
-    
-    .menu .menu-item i{ 
-      width:24px; 
-      text-align:center; 
-      font-size:18px;
-      color: rgba(255, 255, 255, 0.95);
+    .sidebar-body {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 14px 12px 24px;
     }
 
-    /* Submenu */
-    .submenu {
-      padding-left: 48px;
-      margin-top: 4px;
-      margin-bottom: 8px;
-    }
-
-    .submenu a { 
-      display:flex;
-      align-items: center;
-      padding:10px 12px;
-      color:rgba(255, 255, 255, 0.8);
-      text-decoration:none;
-      font-weight:500;
-      font-size:13px;
-      border-radius: 8px;
-      margin-bottom: 4px;
-      transition: all 0.3s ease;
-    }
-    
-    .submenu a:hover { 
-      color:#fff;
-      background: rgba(255, 255, 255, 0.08);
-      transform: translateX(4px);
-    }
-    
-    .submenu a i {
-      margin-right: 8px;
-      font-size: 14px;
-    }
-
-    /* Sidebar Scrollbar */
-    .sidebar-body::-webkit-scrollbar { width:8px; }
+    .sidebar-body::-webkit-scrollbar { width: 6px; }
     .sidebar-body::-webkit-scrollbar-track { background: transparent; }
-    .sidebar-body::-webkit-scrollbar-thumb { 
-      background: rgba(255, 255, 255, 0.15);
-      border-radius:10px;
-      border: 2px solid transparent;
-      background-clip: padding-box;
+    .sidebar-body::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 6px; }
+
+    .menu-section {
+      margin-top: 16px;
     }
-    .sidebar-body::-webkit-scrollbar-thumb:hover { 
-      background: rgba(255, 255, 255, 0.25);
-      background-clip: padding-box;
+    .menu-section:first-child { margin-top: 0; }
+
+    .menu-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--md-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0 12px 6px;
     }
 
-    /* ============ MAIN ============ */
+    .menu .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 12px;
+      border-radius: var(--md-radius-sm);
+      color: var(--md-text-secondary);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 13.5px;
+      margin-bottom: 2px;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .menu .menu-item i {
+      width: 20px;
+      text-align: center;
+      font-size: 16px;
+      color: var(--md-text-muted);
+      transition: color 0.15s ease;
+    }
+
+    .menu .menu-item:hover {
+      background: var(--md-surface-subtle);
+      color: var(--md-text);
+    }
+
+    .menu .menu-item:hover i {
+      color: var(--md-text);
+    }
+
+    .menu .menu-item.active {
+      background: var(--md-primary-soft);
+      color: var(--md-primary);
+      font-weight: 600;
+    }
+
+    .menu .menu-item.active i {
+      color: var(--md-primary);
+    }
+
+    .submenu {
+      padding-left: 32px;
+      margin: 2px 0 6px;
+    }
+
+    .submenu a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      color: var(--md-text-secondary);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: 6px;
+      margin-bottom: 2px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .submenu a:hover {
+      background: var(--md-surface-subtle);
+      color: var(--md-primary);
+    }
+
+    .sidebar-user-card {
+      padding: 12px 14px;
+      border-top: 1px solid var(--md-border);
+      background: var(--md-surface-subtle);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .user-avatar-sm {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--md-primary-soft);
+      color: var(--md-primary);
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ============ MAIN SHELL & TOPBAR ============ */
     .main {
       margin-left: var(--sidebar-w);
-      transition: margin-left .35s cubic-bezier(0.4, 0, 0.2, 1);
-      min-height:100vh;
-      display:flex;
-      flex-direction:column;
+      transition: margin-left .25s cubic-bezier(0.4, 0, 0.2, 1);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
-    
+
     .main.full { margin-left: 0; }
 
-    /* ============ TOPBAR ============ */
     .topbar {
       height: var(--header-h);
-      display:flex;
-      align-items:center;
-      gap:16px;
-      padding: 0 28px;
-      background: var(--gradient-primary);
-      box-shadow: 0 4px 20px rgba(102, 126, 234, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 24px;
+      background: var(--md-surface);
+      border-bottom: 1px solid var(--md-border);
       position: sticky;
       top: 0;
       z-index: 1100;
     }
-    
-    .toggle-wrap { 
-      display:flex;
-      align-items:center;
-      gap:14px;
-    }
-    
+
     .toggle-btn {
-      width:44px;
-      height:44px;
-      border-radius:10px;
-      border:none;
-      background: rgba(255, 255, 255, 0.2);
-      color: white;
-      display:inline-flex;
-      align-items:center;
-      justify-content:center;
-      cursor:pointer;
-      font-size:20px;
-      transition: all 0.3s ease;
-      backdrop-filter: blur(10px);
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--md-border);
+      background: var(--md-surface);
+      color: var(--md-text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 18px;
+      transition: all 0.15s ease;
     }
-    
+
     .toggle-btn:hover {
-      background: rgba(255, 255, 255, 0.3);
-      transform: scale(1.05);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    }
-    
-    .page-heading { 
-      font-size:22px;
-      font-weight:700;
-      color:#ffffff;
-      margin:0;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-      letter-spacing: 0.3px;
+      background: var(--md-surface-subtle);
+      color: var(--md-text);
+      border-color: var(--md-border-strong);
     }
 
-    /* ============ CONTENT ============ */
-    .content-wrap {
-      padding:28px 32px;
-      flex:1;
-      background: var(--muted-bg);
-      overflow-y: auto;
-      min-height: calc(100vh - var(--header-h) - var(--footer-h));
+    .page-heading {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--md-text);
+      margin: 0;
+      letter-spacing: -0.01em;
     }
 
-    /* Content Scrollbar */
-    .content-wrap::-webkit-scrollbar { width:10px; }
-    .content-wrap::-webkit-scrollbar-track { background: transparent; }
-    .content-wrap::-webkit-scrollbar-thumb { 
-      background: rgba(30, 41, 59, 0.15);
-      border-radius:10px;
-      border:2px solid transparent;
-      background-clip: padding-box;
-    }
-    .content-wrap::-webkit-scrollbar-thumb:hover { 
-      background: rgba(30, 41, 59, 0.25);
-      background-clip: padding-box;
-    }
-
-    /* ============ FOOTER ============ */
-    .site-footer {
-      height: var(--footer-h);
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      background: var(--gradient-dark);
-      color:#ffffff;
-      font-size:13px;
-      font-weight:500;
-      box-shadow: 0 -4px 20px rgba(30, 60, 114, 0.2);
-      gap: 12px;
-    }
-    
-    .site-footer .btn {
-      transition: all 0.3s ease;
-    }
-    
-    .site-footer .btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(255, 255, 255, 0.2);
+    .topbar-event-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--md-surface-subtle);
+      border: 1px solid var(--md-border);
+      color: var(--md-text-secondary);
     }
 
-    /* ============ HEADER NAVIGATION ============ */
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .status-dot.open { background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18); }
+    .status-dot.closed { background: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18); }
+
     .header-nav {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .header-nav-item {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 8px 16px;
+      padding: 7px 12px;
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.15);
-      color: white;
+      background: transparent;
+      color: var(--md-text-secondary);
       text-decoration: none;
-      font-weight: 600;
-      font-size: 14px;
-      border: none;
+      font-weight: 500;
+      font-size: 13px;
+      border: 1px solid transparent;
       cursor: pointer;
-      transition: all 0.3s ease;
-      backdrop-filter: blur(10px);
+      transition: all 0.15s ease;
       white-space: nowrap;
     }
 
     .header-nav-item:hover {
-      background: rgba(255, 255, 255, 0.25);
-      color: white;
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      background: var(--md-surface-subtle);
+      color: var(--md-text);
     }
 
-    .header-nav-item i {
-      font-size: 16px;
-    }
-
-    .header-nav .dropdown-toggle::after {
-      margin-left: 6px;
-    }
-
-    .header-nav .dropdown-menu {
-      background: white;
-      border: none;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-      border-radius: 10px;
-      padding: 8px;
-      margin-top: 8px;
-      min-width: 200px;
-    }
-
-    .header-nav .dropdown-item {
-      padding: 10px 14px;
-      border-radius: 6px;
-      font-size: 14px;
-      font-weight: 500;
-      transition: all 0.2s ease;
-      display: flex;
-      align-items: center;
-    }
-
-    .header-nav .dropdown-item:hover {
-      background: var(--muted-bg);
-      color: #667eea;
-      transform: translateX(4px);
+    .header-nav-item.active {
+      background: var(--md-primary-soft);
+      color: var(--md-primary);
+      font-weight: 600;
     }
 
     .logout-btn {
-      background: rgba(239, 68, 68, 0.2) !important;
-      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: var(--md-danger) !important;
+      border-color: #fecaca !important;
+      background: #fef2f2 !important;
     }
-
     .logout-btn:hover {
-      background: rgba(239, 68, 68, 0.3) !important;
-      border-color: rgba(255, 255, 255, 0.5);
+      background: #fee2e2 !important;
     }
 
+    /* ============ CONTENT & FOOTER ============ */
+    .content-wrap {
+      padding: 24px 28px;
+      flex: 1;
+      background: var(--md-canvas);
+      min-height: calc(100vh - var(--header-h) - var(--footer-h));
+    }
+
+    .site-footer {
+      height: var(--footer-h);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--md-surface);
+      border-top: 1px solid var(--md-border);
+      color: var(--md-text-muted);
+      font-size: 12.5px;
+      gap: 10px;
+    }
+
+    /* ============ GLOBAL ENTERPRISE MATERIAL DATA UI OVERRIDES ============ */
+    .content-wrap .card {
+      background: var(--md-surface);
+      border: 1px solid var(--md-border) !important;
+      border-radius: var(--md-radius) !important;
+      box-shadow: var(--md-shadow-1) !important;
+    }
+
+    .content-wrap .card-header {
+      background: var(--md-surface) !important;
+      color: var(--md-text) !important;
+      border-bottom: 1px solid var(--md-border) !important;
+      font-weight: 600;
+      padding: 14px 20px;
+    }
+
+    /* Normalize legacy inline dark/gradient card headers cleanly */
+    .content-wrap .card-header.text-white {
+      background: var(--md-surface-subtle) !important;
+      color: var(--md-text) !important;
+    }
+    .content-wrap .card-header.text-white * {
+      color: var(--md-text);
+    }
+    .content-wrap .card-header.text-white .btn-warning {
+      color: #0f172a !important;
+    }
+
+    .content-wrap .table {
+      font-size: 13.5px;
+      margin-bottom: 0;
+    }
+
+    .content-wrap .table thead th,
+    .content-wrap .table thead.text-white th {
+      background: var(--md-surface-subtle) !important;
+      color: var(--md-text-secondary) !important;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--md-border) !important;
+      border-top: none !important;
+      padding-top: 12px;
+      padding-bottom: 12px;
+      white-space: nowrap;
+    }
+
+    .content-wrap .table tbody td {
+      border-color: #f1f5f9 !important;
+      padding-top: 12px;
+      padding-bottom: 12px;
+      vertical-align: middle;
+      color: var(--md-text);
+    }
+
+    .content-wrap .table-hover tbody tr:hover {
+      background-color: #f8fafc !important;
+    }
+
+    .content-wrap .form-control,
+    .content-wrap .form-select {
+      border-color: var(--md-border-strong);
+      border-radius: var(--md-radius-sm);
+      font-size: 13.5px;
+      color: var(--md-text);
+    }
+
+    .content-wrap .form-control:focus,
+    .content-wrap .form-select:focus {
+      border-color: var(--md-primary);
+      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.14);
+    }
+
+    .content-wrap .btn {
+      border-radius: var(--md-radius-sm);
+      font-weight: 500;
+      font-size: 13.5px;
+      transition: all 0.15s ease;
+    }
+
+    .content-wrap .btn-primary,
+    .content-wrap .btn-gradient-primary {
+      background: var(--md-primary) !important;
+      border-color: var(--md-primary) !important;
+      color: #fff !important;
+    }
+
+    .content-wrap .btn-primary:hover,
+    .content-wrap .btn-gradient-primary:hover {
+      background: var(--md-primary-hover) !important;
+      border-color: var(--md-primary-hover) !important;
+    }
+
+    .content-wrap .btn-gradient-success {
+      background: #137333 !important;
+      border-color: #137333 !important;
+      color: #fff !important;
+    }
+
+    .content-wrap .btn-gradient-info {
+      background: #0284c7 !important;
+      border-color: #0284c7 !important;
+      color: #fff !important;
+    }
+
+    .md-page-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .md-page-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--md-text);
+      margin: 0 0 2px 0;
+      letter-spacing: -0.02em;
+    }
+
+    .md-page-subtitle {
+      font-size: 13px;
+      color: var(--md-text-muted);
+      margin: 0;
+    }
+
+    .md-kpi-card {
+      background: var(--md-surface);
+      border: 1px solid var(--md-border);
+      border-radius: var(--md-radius);
+      padding: 18px 20px;
+      box-shadow: var(--md-shadow-1);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      height: 100%;
+    }
+
+    .md-kpi-card:hover {
+      border-color: var(--md-primary-border);
+      box-shadow: var(--md-shadow-2);
+    }
+
+    .md-kpi-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .md-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    .md-chip-primary { background: var(--md-primary-soft); color: var(--md-primary); }
+    .md-chip-success { background: var(--md-success-soft); color: var(--md-success); }
+    .md-chip-warning { background: var(--md-warning-soft); color: var(--md-warning); }
+    .md-chip-danger  { background: var(--md-danger-soft); color: var(--md-danger); }
+    .md-chip-neutral { background: #f1f5f9; color: #475569; }
+
+    .modal { z-index: 9999 !important; }
+    .modal-backdrop { z-index: 9998 !important; }
+    .modal-content {
+      border: 1px solid var(--md-border) !important;
+      border-radius: 14px !important;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.16) !important;
+    }
 
     /* ============ RESPONSIVE ============ */
-    @media (max-width: 1000px){
-      :root { --sidebar-w: 260px; }
-    }
-    
-    @media (max-width: 780px){
-      .sidebar { 
-        width: 85%;
-        box-shadow: 8px 0 32px rgba(30, 60, 114, 0.4);
-      }
+    @media (max-width: 991.98px) {
       .main { margin-left: 0; }
-      .content-wrap { 
-        padding: 20px 16px;
-        min-height: calc(100vh - var(--header-h) - var(--footer-h));
-      }
-      .topbar {
-        padding: 0 16px;
-      }
-      .page-heading {
-        font-size: 18px;
-      }
+      .content-wrap { padding: 18px 16px; }
+      .topbar { padding: 0 14px; }
     }
-    
-    @media (max-width: 480px) {
-      .page-heading {
-        display: none;
-      }
+
+    @media (max-width: 575.98px) {
+      .topbar-event-pill { display: none; }
     }
   </style>
+  @stack('styles')
 </head>
 <body>
+@php
+  $authUser = Auth::user();
+  $navActiveEvent = \App\Models\Event::getActiveEvent();
+  $navRegOpen = (\Illuminate\Support\Facades\Storage::disk('local')->get('registration_status.txt') ?? 'open') === 'open'
+      && ($navActiveEvent ? $navActiveEvent->is_registration_open : true);
+@endphp
 
-  <!-- SIDEBAR -->
-  <aside id="sidebar" class="sidebar closed" aria-label="Sidebar">
+  <!-- NAVIGATION DRAWER -->
+  <aside id="sidebar" class="sidebar" aria-label="Sidebar">
     <div class="brand-compact">
       <img src="{{ asset('images/logo.png') }}" alt="logo">
       <div>
-        <div class="title">SABSJS आवास-निवास </div>
-        <div class="sub">Admin Dashboard</div>
+        <div class="title">SABSJS आवास-निवास</div>
+        <div class="sub">Enterprise Console</div>
       </div>
     </div>
 
     <div class="sidebar-body">
       <nav class="menu">
         <div class="menu-section">
-          <a href="{{ route('admin.dashboard') }}" class="menu-item active">
-            <i class="bi bi-grid-fill"></i>
+          <div class="menu-label">Overview</div>
+          <a href="{{ route('admin.dashboard') }}" class="menu-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+            <i class="bi bi-grid-1x2-fill"></i>
             <span>Dashboard</span>
           </a>
         </div>
 
         <div class="menu-section">
-          <div style="font-size:12px;color:rgba(230,238,248,0.6);font-weight:700;margin-bottom:8px;">REGISTRATION</div>
-          <a href="{{ url('/formsreport') }}" class="menu-item">
-            <i class="bi bi-person-badge"></i>
-            <span>Total Registration</span>
+          <div class="menu-label">Operations & Data</div>
+          @if(!$authUser?->isReportViewer())
+            <a href="{{ route('admin.calling.index') }}" class="menu-item {{ request()->routeIs('admin.calling.index') ? 'active' : '' }}">
+              <i class="bi bi-headset"></i>
+              <span>Office Calling Desk</span>
+            </a>
+          @endif
+          <a href="{{ url('/formsreport') }}" class="menu-item {{ request()->routeIs('forms.index', 'admin.forms') ? 'active' : '' }}">
+            <i class="bi bi-table"></i>
+            <span>Registrations Data</span>
           </a>
+          @if($authUser?->canViewCallingReport())
+            <a href="{{ route('admin.calling.report') }}" class="menu-item {{ request()->routeIs('admin.calling.report') ? 'active' : '' }}">
+              <i class="bi bi-bar-chart-line-fill"></i>
+              <span>Staff Calling Report</span>
+            </a>
+          @endif
         </div>
 
-        <div class="menu-section">
-          <div style="font-size:12px;color:rgba(230,238,248,0.6);font-weight:700;margin-bottom:8px;">HOTELS</div>
-          <button class="menu-item btn btn-blank w-100 d-flex justify-content-between align-items-center text-start"
-                  type="button"
-                  data-bs-toggle="collapse"
-                  data-bs-target="#menuHotels"
-                  aria-expanded="false"
-                  aria-controls="menuHotels">
-            <span><i class="bi bi-building"></i> Manage Hotels</span>
-            <i class="bi bi-caret-down-fill"></i>
-          </button>
-          <div id="menuHotels" class="submenu collapse ps-3">
-            <a href="{{ url('/hotels/create') }}" class="d-flex align-items-center gap-2">
-              <i class="bi bi-plus-square"></i> Add Hotel
+        @if($authUser?->isSuperAdmin())
+          <div class="menu-section">
+            <div class="menu-label">Super Admin Controls</div>
+            <a href="{{ route('admin.events.index') }}" class="menu-item {{ request()->routeIs('admin.events.*') ? 'active' : '' }}">
+              <i class="bi bi-calendar2-event-fill"></i>
+              <span>Events, Home & Modal</span>
             </a>
-            <a href="{{ url('/hotels') }}" class="d-flex align-items-center gap-2">
-              <i class="bi bi-eye"></i> View Hotel
+            <a href="{{ route('admin.posts.index') }}" class="menu-item {{ request()->routeIs('admin.posts.*') ? 'active' : '' }}">
+              <i class="bi bi-award-fill"></i>
+              <span>Manage Posts (पद)</span>
+            </a>
+            <a href="{{ route('admin.users.index') }}" class="menu-item {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
+              <i class="bi bi-people-fill"></i>
+              <span>User Accounts</span>
             </a>
           </div>
-        </div>
+        @endif
 
-        <div class="menu-section">
-          <div style="font-size:12px;color:rgba(230,238,248,0.6);font-weight:700;margin-bottom:8px;">REPORTS</div>
-          <button class="menu-item btn btn-blank w-100 d-flex justify-content-between align-items-center text-start"
-                  type="button"
-                  data-bs-toggle="collapse"
-                  data-bs-target="#menuReports"
-                  aria-expanded="false"
-                  aria-controls="menuReports">
-            <span><i class="bi bi-folder2-open"></i> All Reports</span>
-            <i class="bi bi-caret-down-fill"></i>
-          </button>
-          <div id="menuReports" class="submenu collapse ps-3">
-            <a href="{{ route('admin.feedback.index') }}" class="d-flex align-items-center gap-2">
-              <i class="bi bi-chat-dots text-warning"></i> फीडबैक
-            </a>
-            <a href="{{ route('select.hotel') }}" class="d-flex align-items-center gap-2">
-              <i class="bi bi-info-circle text-secondary"></i> होटल जानकारी
-            </a>
-            <a href="{{ route('rooms.export.all') }}" class="d-flex align-items-center gap-2">
-              <i class="bi bi-file-earmark-excel text-success"></i> डाउनलोड एक्सेल
-            </a>
-            <a href="{{ url('/admin/room-features-page') }}" class="d-flex align-items-center gap-2">
-              <i class="bi bi-door-closed text-primary"></i> कमरे की सुविधाएं
-            </a>
-            <a href="{{ route('admin.room.report') }}" class="d-flex align-items-center gap-2">
-              <i class="bi bi-clipboard-check text-success"></i> रूम रिपोर्ट
-            </a>
+        @if($authUser?->isSuperAdmin())
+          <div class="menu-section">
+            <div class="menu-label">Accommodation & Reports</div>
+            <button class="menu-item d-flex justify-content-between align-items-center"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#menuHotels"
+                    aria-expanded="{{ request()->is('hotels*') ? 'true' : 'false' }}"
+                    aria-controls="menuHotels">
+              <span class="d-flex align-items-center gap-2"><i class="bi bi-building"></i> Manage Hotels</span>
+              <i class="bi bi-chevron-down small"></i>
+            </button>
+            <div id="menuHotels" class="submenu collapse {{ request()->is('hotels*') ? 'show' : '' }}">
+              <a href="{{ url('/hotels/create') }}"><i class="bi bi-plus-circle"></i> Add Hotel</a>
+              <a href="{{ url('/hotels') }}"><i class="bi bi-eye"></i> View Hotels</a>
+            </div>
+
+            <button class="menu-item d-flex justify-content-between align-items-center"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#menuReports"
+                    aria-expanded="{{ request()->is('admin/feedback*', 'select-hotel*', 'admin/room*') ? 'true' : 'false' }}"
+                    aria-controls="menuReports">
+              <span class="d-flex align-items-center gap-2"><i class="bi bi-folder2-open"></i> All Reports</span>
+              <i class="bi bi-chevron-down small"></i>
+            </button>
+            <div id="menuReports" class="submenu collapse {{ request()->is('admin/feedback*', 'select-hotel*', 'admin/room*') ? 'show' : '' }}">
+              <a href="{{ route('admin.feedback.index') }}"><i class="bi bi-chat-dots"></i> फीडबैक</a>
+              <a href="{{ route('select.hotel') }}"><i class="bi bi-info-circle"></i> होटल जानकारी</a>
+              <a href="{{ route('rooms.export.all') }}"><i class="bi bi-file-earmark-excel"></i> डाउनलोड एक्सेल</a>
+              <a href="{{ url('/admin/room-features-page') }}"><i class="bi bi-door-closed"></i> कमरे की सुविधाएं</a>
+              <a href="{{ route('admin.room.report') }}"><i class="bi bi-clipboard-check"></i> रूम रिपोर्ट</a>
+            </div>
           </div>
-        </div>
-
-        <div style="height:14px"></div>
-
-        <form method="POST" action="{{ route('logout') }}">
-          @csrf
-          <button type="submit" class="menu-item btn btn-blank w-100 text-start">
-            <i class="bi bi-box-arrow-right"></i> Logout
-          </button>
-        </form>
+        @endif
       </nav>
+    </div>
+
+    <div class="sidebar-user-card">
+      <div class="user-avatar-sm">
+        {{ strtoupper(substr($authUser?->name ?? 'A', 0, 1)) }}
+      </div>
+      <div class="flex-grow-1 overflow-hidden">
+        <div class="fw-semibold text-truncate" style="font-size: 13px;">{{ $authUser?->name ?? 'Admin' }}</div>
+        <div class="text-muted text-truncate" style="font-size: 11px;">{{ $authUser?->roleLabel() ?? 'Admin' }}</div>
+      </div>
+      <form method="POST" action="{{ route('logout') }}" class="m-0">
+        @csrf
+        <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2" title="Logout">
+          <i class="bi bi-box-arrow-right"></i>
+        </button>
+      </form>
     </div>
   </aside>
 
   <!-- MAIN -->
-  <div id="main" class="main full">
+  <div id="main" class="main">
 
-    <!-- TOPBAR -->
+    <!-- TOP APP BAR -->
     <header class="topbar">
-      <div class="toggle-wrap">
-        <button id="toggleBtn" class="toggle-btn" title="Toggle sidebar">
-          <i id="toggleIcon" class="bi bi-list"></i>
-        </button>
-      </div>
-      <h3 class="page-heading">Admin Dashboard</h3>
-      
-      <!-- Header Navigation Menu -->
-      <nav class="header-nav ms-auto d-none d-lg-flex align-items-center gap-2">
-        <!-- Dashboard -->
-        <a href="{{ route('admin.dashboard') }}" class="header-nav-item">
-          <i class="bi bi-grid-fill"></i>
-          <span>Dashboard</span>
+      <button id="toggleBtn" class="toggle-btn" title="Toggle navigation">
+        <i id="toggleIcon" class="bi bi-list"></i>
+      </button>
+
+      <h1 class="page-heading text-truncate">@yield('page_title', 'SABSJS Admin Console')</h1>
+
+      @if($navActiveEvent)
+        <span class="topbar-event-pill d-none d-md-inline-flex">
+          <span class="status-dot {{ $navRegOpen ? 'open' : 'closed' }}"></span>
+          <span class="text-truncate" style="max-width: 240px;">{{ $navActiveEvent->title }}</span>
+        </span>
+      @endif
+
+      <nav class="header-nav ms-auto d-none d-xl-flex align-items-center">
+        <a href="{{ route('admin.dashboard') }}" class="header-nav-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+          <i class="bi bi-grid-1x2"></i><span>Dashboard</span>
         </a>
-        
-        <!-- Registration -->
-        <a href="{{ url('/formsreport') }}" class="header-nav-item">
-          <i class="bi bi-person-badge"></i>
-          <span>Registration</span>
+        @if(!$authUser?->isReportViewer())
+          <a href="{{ route('admin.calling.index') }}" class="header-nav-item {{ request()->routeIs('admin.calling.index') ? 'active' : '' }}">
+            <i class="bi bi-headset"></i><span>Calling</span>
+          </a>
+        @endif
+        <a href="{{ url('/formsreport') }}" class="header-nav-item {{ request()->routeIs('forms.index', 'admin.forms') ? 'active' : '' }}">
+          <i class="bi bi-table"></i><span>Data</span>
         </a>
-        
-        <!-- Hotels Dropdown -->
-        <div class="dropdown">
-          <button class="header-nav-item dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            <i class="bi bi-building"></i>
-            <span>Hotels</span>
-          </button>
-          <ul class="dropdown-menu dropdown-menu-end">
-            <li><a class="dropdown-item" href="{{ url('/hotels/create') }}">
-              <i class="bi bi-plus-square me-2"></i>Add Hotel
-            </a></li>
-            <li><a class="dropdown-item" href="{{ url('/hotels') }}">
-              <i class="bi bi-eye me-2"></i>View Hotel
-            </a></li>
-          </ul>
-        </div>
-        
-        <!-- Reports Dropdown -->
-        <div class="dropdown">
-          <button class="header-nav-item dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            <i class="bi bi-folder2-open"></i>
-            <span>Reports</span>
-          </button>
-          <ul class="dropdown-menu dropdown-menu-end">
-            <li><a class="dropdown-item" href="{{ route('admin.feedback.index') }}">
-              <i class="bi bi-chat-dots text-warning me-2"></i>फीडबैक
-            </a></li>
-            <li><a class="dropdown-item" href="{{ route('select.hotel') }}">
-              <i class="bi bi-info-circle text-secondary me-2"></i>होटल जानकारी
-            </a></li>
-            <li><a class="dropdown-item" href="{{ route('rooms.export.all') }}">
-              <i class="bi bi-file-earmark-excel text-success me-2"></i>डाउनलोड एक्सेल
-            </a></li>
-            <li><a class="dropdown-item" href="{{ url('/admin/room-features-page') }}">
-              <i class="bi bi-door-closed text-primary me-2"></i>कमरे की सुविधाएं
-            </a></li>
-            <li><a class="dropdown-item" href="{{ route('admin.room.report') }}">
-              <i class="bi bi-clipboard-check text-success me-2"></i>रूम रिपोर्ट
-            </a></li>
-          </ul>
-        </div>
-        
-        <!-- Logout -->
-        <form method="POST" action="{{ route('logout') }}" class="d-inline">
+        @if($authUser?->canViewCallingReport())
+          <a href="{{ route('admin.calling.report') }}" class="header-nav-item {{ request()->routeIs('admin.calling.report') ? 'active' : '' }}">
+            <i class="bi bi-bar-chart-line"></i><span>Call Report</span>
+          </a>
+        @endif
+        @if($authUser?->isSuperAdmin())
+          <a href="{{ route('admin.events.index') }}" class="header-nav-item {{ request()->routeIs('admin.events.*') ? 'active' : '' }}">
+            <i class="bi bi-calendar2-event"></i><span>Events</span>
+          </a>
+          <a href="{{ route('admin.posts.index') }}" class="header-nav-item {{ request()->routeIs('admin.posts.*') ? 'active' : '' }}">
+            <i class="bi bi-award"></i><span>Posts</span>
+          </a>
+          <a href="{{ route('admin.users.index') }}" class="header-nav-item {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
+            <i class="bi bi-people"></i><span>Users</span>
+          </a>
+        @endif
+        <form method="POST" action="{{ route('logout') }}" class="d-inline ms-1">
           @csrf
           <button type="submit" class="header-nav-item logout-btn">
-            <i class="bi bi-box-arrow-right"></i>
-            <span>Logout</span>
+            <i class="bi bi-box-arrow-right"></i><span>Logout</span>
           </button>
         </form>
       </nav>
@@ -620,81 +749,59 @@
 
     <!-- FOOTER -->
     <footer class="site-footer">
-      &copy; 2025 श्री अखिल भारतवर्षीय साधुमार्गी जैन संघ. केंद्र कार्यालय IT DEPARTMENT 
-      <button type="button" class="btn btn-sm btn-outline-dark ms-2" data-bs-toggle="modal" data-bs-target="#infoModal">
+      <span>&copy; {{ date('Y') }} श्री अखिल भारतवर्षीय साधुमार्गी जैन संघ — IT Department</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" data-bs-toggle="modal" data-bs-target="#infoModal">
         <i class="bi bi-info-circle"></i>
       </button>
     </footer>
 
-    <!-- Modal -->
+    <!-- Contact Info Modal -->
     <div class="modal fade" id="infoModal" tabindex="-1" aria-labelledby="infoModalLabel" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content shadow">
-          <div class="modal-header bg-dark text-white">
-            <h5 class="modal-title" id="infoModalLabel"><i class="bi bi-person-circle"></i> Contact Information</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold" id="infoModalLabel"><i class="bi bi-person-circle me-2 text-primary"></i>Contact Information</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body">
-            <p><strong>Name:</strong> IT Department</p>
-            <p><strong>Mobile:</strong> +91 9636501008</p>
+            <p class="mb-2"><strong>Department:</strong> IT Department</p>
+            <p class="mb-0"><strong>Mobile:</strong> +91 9636501008</p>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
           </div>
         </div>
       </div>
     </div>
-
   </div>
 
   <!-- Bootstrap JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
   <script>
-    (function(){
+    (function () {
       const sidebar = document.getElementById('sidebar');
       const main = document.getElementById('main');
       const toggleBtn = document.getElementById('toggleBtn');
-      const toggleIcon = document.getElementById('toggleIcon');
 
-      toggleBtn.addEventListener('click', () => {
-        const closed = sidebar.classList.toggle('closed');
-        main.classList.toggle('full');
-        toggleIcon.classList.toggle('bi-x-lg');
-        toggleIcon.classList.toggle('bi-list');
-
-        if(closed){
-          document.querySelectorAll('.submenu.show').forEach(s => {
-            const bs = bootstrap.Collapse.getInstance(s);
-            if(bs) bs.hide();
-          });
-        }
-      });
-
-      document.querySelectorAll('[data-bs-toggle="collapse"]').forEach(btn=>{
-        btn.addEventListener('click', ()=>{
-          const icon = btn.querySelector('.bi-caret-down-fill');
-          const target = document.querySelector(btn.getAttribute('data-bs-target'));
-          setTimeout(()=> {
-            if(target.classList.contains('show')) icon.style.transform = 'rotate(180deg)';
-            else icon.style.transform = 'rotate(0deg)';
-          }, 200);
-        });
-      });
-
-      function handleResize(){
-        if(window.innerWidth < 780){
+      function applyResponsiveDrawer() {
+        if (window.innerWidth < 992) {
           sidebar.classList.add('closed');
           main.classList.add('full');
-          toggleIcon.classList.remove('bi-list');
-          toggleIcon.classList.add('bi-x-lg');
+        } else {
+          sidebar.classList.remove('closed');
+          main.classList.remove('full');
         }
-        // Sidebar stays closed by default on larger screens too
-        // User can manually open it with toggle button
       }
-      handleResize();
-      window.addEventListener('resize', handleResize);
+
+      toggleBtn?.addEventListener('click', () => {
+        sidebar.classList.toggle('closed');
+        main.classList.toggle('full');
+      });
+
+      applyResponsiveDrawer();
+      window.addEventListener('resize', applyResponsiveDrawer);
     })();
   </script>
+  @stack('scripts')
 </body>
 </html>

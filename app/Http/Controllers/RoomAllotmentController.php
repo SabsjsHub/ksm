@@ -45,7 +45,7 @@ class RoomAllotmentController extends Controller
             $mobileNumber = $booking?->phone;
         } elseif ($bookingType === 'vip') {
             $booking = Form::find($bookingId);
-            $totalPersons = 1;
+            $totalPersons = 1 + (int) ($booking?->accompanying_count ?? 0);
             $checkInDate = $booking?->check_in_date;
             $checkOutDate = $booking?->check_out_date;
             $mobileNumber = $booking?->phone;

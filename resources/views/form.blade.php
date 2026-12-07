@@ -195,141 +195,14 @@
 
 
  
-<!-- Welcome & Schedule Modal -->
-<div class="modal fade" id="myModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
-        <div class="modal-content shadow-lg border-0 rounded-4" style="overflow: hidden;">
-            
-            <!-- Header -->
-            <div class="modal-header border-0 text-white p-3 p-sm-4" style="background: linear-gradient(135deg, #7A1212 0%, #9E1B1B 50%, #680F0F 100%);">
-                <div>
-                    <h5 class="modal-title fw-bold text-warning mb-1" style="font-family: 'Poppins', sans-serif;">
-                        📌 विशेष सूचना एवं कार्यक्रम विवरण
-                    </h5>
-                    <div class="small text-white-50" style="font-size: 0.9rem;">
-                        📍 स्थान: <strong>बीकानेर (राजस्थान)</strong> | सत्र 2025-2027
-                    </div>
-                </div>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
+@php
+    $regMinDate = optional($event?->reg_min_date)->format('Y-m-d') ?? '2026-10-10';
+    $regMaxDate = optional($event?->reg_max_date)->format('Y-m-d') ?? '2026-10-13';
+    $regMinDateLabel = optional($event?->reg_min_date)->format('d-m-Y') ?? '10-10-2026';
+    $regMaxDateLabel = optional($event?->reg_max_date)->format('d-m-Y') ?? '13-10-2026';
+@endphp
 
-            <!-- Body -->
-            <div class="modal-body p-3 p-sm-4" style="line-height: 1.6; background-color: #FAF6F0;">
-                
-                <!-- Spiritual Greeting -->
-                <div class="text-center mb-3">
-                    <span class="badge px-3 py-2 rounded-pill bg-white text-danger border shadow-sm fs-6 fw-bold" style="color: #8B1A1A !important;">
-                        🙏 जय गुरु नाना | जय गुरु राम 🙏
-                    </span>
-                </div>
-
-                <!-- Poster Banner Image -->
-                <div class="text-center mb-4">
-                    <img src="{{ asset('images/ksm2.png') }}" class="img-fluid rounded-3 shadow-sm border" alt="विशेष सूचना एवं कार्यक्रम विवरण" style="max-height: 380px; width: auto; object-fit: contain;">
-                </div>
-
-                <!-- Schedule Section Heading -->
-                <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
-                    <h6 class="fw-bold m-0" style="color: #5A0E0E; font-size: 1.1rem;">
-                        🗓️ कार्यक्रम विवरण (Schedule & Sessions)
-                    </h6>
-                    <span class="badge bg-warning text-dark font-weight-bold">अधिवेशन 2026</span>
-                </div>
-
-                <!-- Session Cards Grid -->
-                <div class="row g-3 mb-4">
-                    
-                    <!-- Day 1: 11 Oct -->
-                    <div class="col-12">
-                        <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
-                            <div class="card-header text-white fw-bold py-2 d-flex align-items-center justify-content-between" style="background-color: #8B1A1A !important;">
-                                <span>📅 11 अक्टूबर 2026 (रविवार) - कार्यसमिति बैठकें एवं आम सभा</span>
-                                <span class="badge bg-warning text-dark">दिन 1</span>
-                            </div>
-                            <div class="card-body p-3 bg-white">
-                                <!-- Shree Sangh -->
-                                <div class="mb-3 p-2 rounded bg-light border-start border-3 border-danger">
-                                    <strong class="text-danger d-block mb-1">🚩 श्री अखिल भारतवर्षीय साधुमार्गी जैन संघ (कार्यसमिति बैठक):</strong>
-                                    <div class="small text-dark">
-                                        • <strong>कार्यसमिति बैठक सत्र - 1:</strong> सुबह 11:55 बजे से<br>
-                                        • <strong>कार्यसमिति बैठक सत्र - 2:</strong> शाम 07:30 बजे से
-                                    </div>
-                                </div>
-                                <!-- Mahila Samiti -->
-                                <div class="mb-3 p-2 rounded bg-light border-start border-3 border-warning">
-                                    <strong class="text-warning-emphasis d-block mb-1" style="color: #9C6B00 !important;">🌸 श्री अ.भा. साधुमार्गी जैन महिला समिति:</strong>
-                                    <div class="small text-dark">
-                                        • <strong>कार्यसमिति बैठक:</strong> सुबह 11:55 बजे से<br>
-                                        • <strong>आम सभा:</strong> शाम 07:30 बजे से
-                                    </div>
-                                </div>
-                                <!-- Yuva Sangh -->
-                                <div class="p-2 rounded bg-light border-start border-3 border-primary">
-                                    <strong class="text-primary d-block mb-1">⚡ श्री अ.भा. साधुमार्गी जैन समता युवा संघ:</strong>
-                                    <div class="small text-dark">
-                                        • <strong>कार्यसमिति बैठक:</strong> सुबह 11:55 बजे से<br>
-                                        • <strong>आम सभा:</strong> शाम 07:30 बजे से
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Day 2: 12 Oct -->
-                    <div class="col-md-6">
-                        <div class="card border-0 shadow-sm rounded-3 overflow-hidden h-100">
-                            <div class="card-header bg-dark text-warning fw-bold py-2 d-flex align-items-center justify-content-between">
-                                <span>📅 12 अक्टूबर 2026 (सोमवार)</span>
-                                <span class="badge bg-warning text-dark">दिन 2</span>
-                            </div>
-                            <div class="card-body p-3 bg-white">
-                                <div class="mb-3 p-2 rounded bg-light border-start border-3 border-dark">
-                                    <strong class="text-dark d-block mb-1">🏛️ वार्षिक अधिवेशन (सत्र - 1):</strong>
-                                    <span class="small text-dark">सुबह 11:55 बजे से</span>
-                                </div>
-                                <div class="p-2 rounded bg-light border-start border-3 border-success">
-                                    <strong class="text-success d-block mb-1">🤝 संयुक्त आम सभा:</strong>
-                                    <span class="small text-dark">शाम 07:30 बजे से</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Day 3: 13 Oct -->
-                    <div class="col-md-6">
-                        <div class="card border-0 shadow-sm rounded-3 overflow-hidden h-100">
-                            <div class="card-header bg-dark text-warning fw-bold py-2 d-flex align-items-center justify-content-between">
-                                <span>📅 13 अक्टूबर 2026 (मंगलवार)</span>
-                                <span class="badge bg-warning text-dark">दिन 3</span>
-                            </div>
-                            <div class="card-body p-3 bg-white">
-                                <div class="p-2 rounded bg-light border-start border-3 border-danger">
-                                    <strong class="text-danger d-block mb-1">🏁 वार्षिक अधिवेशन (समापन सत्र / सत्र - 2):</strong>
-                                    <span class="small text-dark">सुबह 11:55 बजे से</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- Highlight Notice Alert -->
-                <div class="alert alert-warning border-start border-4 border-warning text-dark text-center fw-semibold small mb-0 rounded-3" role="alert">
-                    📝 कृपया अपने <strong>आगमन एवं प्रस्थान की सटीक जानकारी</strong> फॉर्म में दर्ज करें ताकि आवास-निवास की समुचित व्यवस्था की जा सके।
-                </div>
-
-            </div>
-
-            <!-- Footer -->
-            <div class="modal-footer bg-light p-3 justify-content-center">
-                <button type="button" class="btn btn-warning fw-bold px-4 py-2 rounded-3 text-dark shadow-sm" data-bs-dismiss="modal">
-                    ✍️ पंजीकरण फॉर्म भरें / Proceed to Form
-                </button>
-            </div>
-
-        </div>
-    </div>
-</div>
+@include('partials.event_modal', ['event' => $event ?? null])
 
 
 
@@ -365,19 +238,23 @@
     <div class="container mt-3">
 
         <div class="alert alert-warning text-center">
-            <p class="mb-2">
-                📌 <strong class="me-1">सूचना:- यह फॉर्म सिर्फ कार्यसमिति बैठक में आमंत्रित सदस्यों के लिए है!</strong>
-                <span class="red-text">
-                    <strong> सभी सदस्य कृपया MID के साथ रजिस्टर्ड मोबाइल नंबर से ही पंजीकरण करे | </strong>
-                </span>
-            </p>
-            <div class="text-start d-inline-block mt-2" style="max-width: 800px;">
-                <strong class="d-block mb-1">ग्रुप में आने वाले प्रत्येक व्यक्ति के लिए अलग-अलग ऑनलाइन पंजीकरण अनिवार्य है।</strong>
-                <ul class="mb-0 ps-3">
-                    <li><strong>एक व्यक्ति, एक एंट्री:</strong> प्रत्येक सदस्य केवल अपनी व्यक्तिगत एंट्री ही कर सकता है।</li>
-                    <li><strong>साथ आने वालों के लिए:</strong> उनके साथ आने वाले अन्य सदस्यों को अलग फॉर्म भरकर अपनी एंट्री दर्ज करनी होगी ताकि आपकी आवास की सुनिश्चित व्यवस्था की जा सके।</li>
-                </ul>
-            </div>
+            @if(!empty($event?->form_top_notice))
+                <p class="mb-2">{!! nl2br(e($event->form_top_notice)) !!}</p>
+            @else
+                <p class="mb-2">
+                    📌 <strong class="me-1">सूचना:- यह फॉर्म सिर्फ कार्यसमिति बैठक में आमंत्रित सदस्यों के लिए है!</strong>
+                    <span class="red-text">
+                        <strong> सभी सदस्य कृपया MID के साथ रजिस्टर्ड मोबाइल नंबर से ही पंजीकरण करे | </strong>
+                    </span>
+                </p>
+                <div class="text-start d-inline-block mt-2" style="max-width: 800px;">
+                    <strong class="d-block mb-1">ग्रुप में आने वाले प्रत्येक व्यक्ति के लिए अलग-अलग ऑनलाइन पंजीकरण अनिवार्य है।</strong>
+                    <ul class="mb-0 ps-3">
+                        <li><strong>एक व्यक्ति, एक एंट्री:</strong> प्रत्येक सदस्य केवल अपनी व्यक्तिगत एंट्री ही कर सकता है।</li>
+                        <li><strong>साथ आने वालों के लिए:</strong> उनके साथ आने वाले अन्य सदस्यों को अलग फॉर्म भरकर अपनी एंट्री दर्ज करनी होगी ताकि आपकी आवास की सुनिश्चित व्यवस्था की जा सके।</li>
+                    </ul>
+                </div>
+            @endif
         </div>
  </div>
 
@@ -387,12 +264,21 @@
         <div class="card">
             <form id="combinedForm">
                 @csrf
-                <div class="header-container text-center">
-                    <img src="{{ asset('images/ksm1.png') }}" alt="कार्यसमिति बैठक" class="img-fluid w-100" style="max-width: 100%; height: auto;">
-                </div>
+                <input type="hidden" name="event_id" value="{{ $event->id ?? '' }}">
+                @php
+                    $showFormBanner = $event ? (bool) $event->show_form_banner : true;
+                    $formBannerImg = $event ? $event->form_banner_image : 'images/ksm1.png';
+                @endphp
+                @if($showFormBanner && $formBannerImg)
+                    <div class="header-container text-center">
+                        <img src="{{ asset($formBannerImg) }}" alt="{{ $event?->title ?? 'कार्यसमिति बैठक' }}" class="img-fluid w-100" style="max-width: 100%; height: auto;">
+                    </div>
+                @endif
                 <div class="container px-4">
                     <!-- Added padding -->
                     <hr>
+                    <input type="hidden" name="filled_by" value="SELF">
+
                     <div class="row">
                         <div class="col-md-3 mb-3">
                             <label class="form-label">मोबाइल नंबर 10 अंको में <span style="color: red;">*</span> </label>
@@ -467,40 +353,11 @@
                             <label class="form-label">
                                 <span style="color: red;">*</span>आप संघ में किस पद पर हैं ?</label>
                             <div class="post-container border">
-                                <label class="form-check-label">
-                                    <input type="radio" name="post" value="PST" required> PST
-                                </label>
-                                <label class="form-check-label">
-                                    <input type="radio" name="post" value="Ex-PST" required> Ex-PST
-                                </label>
-                                <label class="form-check-label">
-                                    <input type="radio" name="post" value="SIKHAR SADASYA"> शिखर सदस्य
-                                </label>
-                                <label class="form-check-label">
-                                    <input type="radio" name="post" value="MAHAPRABHAVAK SADASYA"> महाप्रभावक सदस्य
-                                </label>
-                                <label class="form-check-label">
-                                    <input type="radio" name="post" value="NIYAMAK PARISHAD"> नियामक परिषद
-                                </label>
-                                <label class="form-check-label">
-                                    <input type="radio" name="post" value="RASHTRIYA PRABHARI"> राष्ट्रीय प्रभारी (युवा संघ)
-                                </label>
-                                <label class="form-check-label">
-                                    <input type="radio" name="post" value="SANBHAG PRAMUKHA"> संभाग प्रमुखा (महिला समिति)
-                                </label>
-                                <label class="form-check-label">
-                                    <input type="radio" name="post" value="UPADHYAKSH/MANTRI"> उपाध्यक्ष/मंत्री
-                                </label>
-                                <label class="form-check-label">
-                                    <input type="radio" name="post" value="KARYASAMITI SADASYA"> कार्यसमिति सदस्य
-                                </label>
-
-                                <label class="form-check-label">
-                                    <input type="radio" name="post" value="PRAVARTI SANYOJIKA/SANYOJAK/SANYOJAN MANDAL SADASYA">प्रवृत्ति संयोजिका / संयोजक/ संयोजन मण्डल सदस्य
-                                </label>
-                                <label class="form-check-label">
-                                    <input type="radio" name="post" value="VISESH AAMANTRIT"> विशेष आमंत्रित
-                                </label>
+                                @foreach(($posts ?? \App\Models\Post::activeOrdered()) as $postItem)
+                                    <label class="form-check-label">
+                                        <input type="radio" name="post" value="{{ $postItem->value }}" {{ $loop->first ? 'required' : '' }}> {{ $postItem->name }}
+                                    </label>
+                                @endforeach
                                 <label class="form-check-label">
                                     <input type="radio" name="post" value="OTHER"> Other (अन्य )
                                 </label>
@@ -511,26 +368,32 @@
                             </div>
 
 
-                            <div class="row align-items-center">
-                                <!-- ✅ उपस्थिति प्रश्न (छोटा साइज - 5 कॉलम) -->
-                                <div class="col-md-5 mb-3">
-                                    <label class="form-label fw-bold">क्या आप कार्यसमिति/संयुक्त बैठक  में उपस्थित हो रहे हैं ? <span style="color: red;">*</span> </label>
+                            <input type="hidden" name="is_coming" id="is_coming_hidden" value="">
+
+                            <div class="row align-items-start">
+                                <!-- ✅ उपस्थिति / कॉल स्थिति प्रश्न -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold">क्या आप कार्यसमिति/संयुक्त बैठक में उपस्थित हो रहे हैं ? <span style="color: red;">*</span> </label>
                                     <div class="border rounded p-3 bg-light text-dark" style="border: 2px solid #007bff;">
-                                        <div class="d-flex gap-4">
+                                        <div class="d-flex flex-wrap gap-3">
                                             <div class="form-check">
-                                                <input class="form-check-input" type="radio" name="is_coming" value="1" id="is_coming_yes" required style="accent-color: #28a745;">
-                                                <label class="form-check-label fw-semibold text-success" for="is_coming_yes">हाँ</label>
+                                                <input class="form-check-input" type="radio" name="attendance_status" value="COMING" id="att_coming" required style="accent-color: #28a745;">
+                                                <label class="form-check-label fw-semibold text-success" for="att_coming">✅ हाँ (आ रहे हैं)</label>
                                             </div>
                                             <div class="form-check">
-                                                <input class="form-check-input" type="radio" name="is_coming" value="0" id="is_coming_no" required style="accent-color: #dc3545;">
-                                                <label class="form-check-label fw-semibold text-danger" for="is_coming_no">नहीं</label>
+                                                <input class="form-check-input" type="radio" name="attendance_status" value="NOT_COMING" id="att_not_coming" required style="accent-color: #dc3545;">
+                                                <label class="form-check-label fw-semibold text-danger" for="att_not_coming">❌ नहीं आ रहे</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="attendance_status" value="NOT_SURE" id="att_not_sure" required style="accent-color: #fd7e14;">
+                                                <label class="form-check-label fw-semibold text-warning-emphasis" for="att_not_sure" style="color: #b45309;">🤔 अभी निश्चित नहीं (Not Sure)</label>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
 
-                                <!-- ✅ रहने की व्यवस्था (बड़ा साइज - 7 कॉलम, पहले से छुपा हुआ) -->
-                                <div class="col-md-7 mb-3 stay-arrangement" style="display: none;">
+                                <!-- ✅ रहने की व्यवस्था (जब हाँ चुना जाए) -->
+                                <div class="col-md-6 mb-3 stay-arrangement" style="display: none;">
                                     <label class="form-label fw-semibold">रहने की व्यवस्था<span style="color: red;">*</span> </label>
                                     <div class="p-3 border rounded bg-light" style="border: 2px solid #28a745;">
                                         <div class="d-flex gap-4">
@@ -545,6 +408,17 @@
                                         </div>
                                     </div>
                                 </div>
+
+                                <!-- ✅ कारण / कॉल टिप्पणी (जब नहीं आ रहे / Not Sure / कॉल रिसीव नहीं चुना जाए) -->
+                                <div class="col-md-6 mb-3" id="reasonSection" style="display: none;">
+                                    <label class="form-label fw-bold" id="reasonLabel">कारण लिखें (Reason) <span style="color: red;">*</span></label>
+                                    <div class="p-3 border rounded bg-light" style="border: 2px solid #ffc107;">
+                                        <div class="d-flex flex-wrap gap-1 mb-2" id="quickReasonChips"></div>
+                                        <textarea name="non_attendance_reason" id="non_attendance_reason" class="form-control shadow-sm" rows="2" placeholder="कृपया कारण या कॉल विवरण लिखें..."></textarea>
+                                    </div>
+                                </div>
+
+                                @include('partials.accompanying_fields')
                             </div>
 
 
@@ -577,7 +451,7 @@
 
                                     <div class="col-md-4 mb-3">
                                         <label class="form-label fw-semibold">आगमन की दिनांक <span style="color: red;">*</span></label>
-                                        <input type="date" name="check_in_date" class="form-control shadow-sm rounded" min="2026-10-10" max="2026-10-13">
+                                        <input type="date" name="check_in_date" class="form-control shadow-sm rounded" min="{{ $regMinDate }}" max="{{ $regMaxDate }}">
                                     </div>
 
 
@@ -588,7 +462,7 @@
 
                                     <div class="col-md-4 mb-3">
                                         <label class="form-label fw-semibold">प्रस्थान की दिनांक<span style="color: red;">*</span></label>
-                                        <input type="date" name="check_out_date" class="form-control shadow-sm rounded" min="2026-10-10" max="2026-10-13">
+                                        <input type="date" name="check_out_date" class="form-control shadow-sm rounded" min="{{ $regMinDate }}" max="{{ $regMaxDate }}">
                                     </div>
 
 
@@ -656,19 +530,68 @@
             // ✅ पहले सब कुछ छुपाएँ
             $(".travel-details").hide();
             $(".stay-arrangement").hide();
+            $("#reasonSection").hide();
             $("#submitBtn").hide();
             $("#otherPostField").hide();
 
-            // ✅ "क्या आप आ रहे हैं?" (Yes/No) का Event
-            $("input[name='is_coming']").change(function() {
-                if ($(this).val() == "1") {
-                    $(".stay-arrangement").show(); // रहने की व्यवस्था दिखाएँ
-                    $(".stay-arrangement input").prop("disabled", false);
+            const quickReasonsMap = {
+                NOT_COMING: {
+                    label: 'नहीं आने का कारण (Reason for Not Coming) <span style="color: red;">*</span>',
+                    placeholder: 'कृपया नहीं आने का कारण लिखें...',
+                    chips: ['स्वास्थ्य कारण', 'पारिवारिक कार्यक्रम', 'व्यापार / कार्य व्यस्तता', 'यात्रा / टिकट समस्या', 'अन्य कारण']
+                },
+                NOT_SURE: {
+                    label: 'अनिश्चितता का कारण / संभावित स्थिति (Not Sure Reason) <span style="color: red;">*</span>',
+                    placeholder: 'कृपया विवरण लिखें (कब तक कन्फर्म होगा)...',
+                    chips: ['कार्यक्रम तय होने पर बताएंगे', 'परिवार से चर्चा शेष', 'टिकट कन्फर्म नहीं', 'स्वास्थ्य स्थिति पर निर्भर', 'अन्य']
+                }
+            };
+
+            function renderReasonChips(status) {
+                const cfg = quickReasonsMap[status];
+                if (!cfg) return;
+                $("#reasonLabel").html(cfg.label);
+                $("#non_attendance_reason").attr("placeholder", cfg.placeholder);
+                const chipsHtml = cfg.chips.map(txt =>
+                    `<button type="button" class="btn btn-sm btn-outline-secondary quick-reason-chip py-0 px-2" style="font-size: 0.78rem;">${txt}</button>`
+                ).join('');
+                $("#quickReasonChips").html(chipsHtml);
+            }
+
+            $(document).on('click', '.quick-reason-chip', function () {
+                const text = $(this).text().trim();
+                const $textarea = $("#non_attendance_reason");
+                const current = $textarea.val().trim();
+                if (!current) {
+                    $textarea.val(text);
+                } else if (!current.includes(text)) {
+                    $textarea.val(current + ' - ' + text);
+                }
+                $textarea.focus();
+            });
+
+            // ✅ उपस्थिति स्थिति का Event
+            $("input[name='attendance_status']").change(function() {
+                const val = $(this).val();
+                if (val === "COMING") {
+                    $("#is_coming_hidden").val("1");
+                    $(".stay-arrangement").show();
+                    $(".stay-arrangement input").prop("disabled", false).prop("required", true);
+                    if (window.setAccompanyingSectionVisible) window.setAccompanyingSectionVisible(true);
+                    $("#reasonSection").hide();
+                    $("#non_attendance_reason").prop("disabled", true).prop("required", false).val("");
                     $("#submitBtn").hide();
                 } else {
+                    $("#is_coming_hidden").val("0");
                     $(".stay-arrangement").hide();
                     $(".travel-details").hide();
-                    $(".stay-arrangement input, .travel-details input").prop("disabled", true);
+                    $(".stay-arrangement input, .travel-details input").prop("disabled", true).prop("required", false);
+                    $(".travel-details select").prop("required", false);
+                    if (window.setAccompanyingSectionVisible) window.setAccompanyingSectionVisible(false);
+
+                    renderReasonChips(val);
+                    $("#reasonSection").show();
+                    $("#non_attendance_reason").prop("disabled", false).prop("required", true);
                     $("#submitBtn").show();
                 }
             });
@@ -744,7 +667,8 @@
                         url: "/check-duplicate"
                         , type: "POST"
                         , data: {
-                            aadhar_number: value
+                            aadhar_number: value,
+                            event_id: $("input[name='event_id']").val()
                         }
                         , success: function(response) {
                             if (response.exists) {
@@ -766,8 +690,10 @@
 
 
 
-const MIN_EVENT_DATE = "2026-10-10";
-const MAX_EVENT_DATE = "2026-10-13";
+const MIN_EVENT_DATE = "{{ $regMinDate }}";
+const MAX_EVENT_DATE = "{{ $regMaxDate }}";
+const MIN_EVENT_DATE_LABEL = "{{ $regMinDateLabel }}";
+const MAX_EVENT_DATE_LABEL = "{{ $regMaxDateLabel }}";
 
 let checkInInput = document.querySelector("input[name='check_in_date']");
 let checkoutInput = document.querySelector("input[name='check_out_date']");
@@ -779,7 +705,7 @@ function enforceDateLimits(input, labelName) {
         Swal.fire({
             icon: "error",
             title: "अमान्य दिनांक!",
-            text: `${labelName} केवल 10 अक्टूबर 2026 से 13 अक्टूबर 2026 के बीच ही चुनी जा सकती है।`,
+            text: `${labelName} केवल ${MIN_EVENT_DATE_LABEL} से ${MAX_EVENT_DATE_LABEL} के बीच ही चुनी जा सकती है।`,
             confirmButtonText: "ठीक है"
         }).then(() => {
             input.value = "";
@@ -888,8 +814,10 @@ if (checkoutInput) {
                             , success: function(response) {
                                 Swal.fire("Success!", response.message, "success");
                                 $("#combinedForm")[0].reset();
-                                $(".travel-details, .stay-arrangement").hide();
+                                $("#is_coming_hidden").val("");
+                                $(".travel-details, .stay-arrangement, #reasonSection").hide();
                                 $("#submitBtn").hide();
+                                if (window.resetAccompanyingMembers) window.resetAccompanyingMembers();
                                 
                                 // Refresh CSRF token after successful submission
                                 $.get('/refresh-csrf', function(data) {
@@ -913,7 +841,8 @@ if (checkoutInput) {
                                         }
                                     });
                                 } else {
-                                    Swal.fire("Error!", "Submission failed. Try again.", "error");
+                                    const errMsg = xhr.responseJSON?.message || "Submission failed. Try again.";
+                                    Swal.fire("Error!", errMsg, "error");
                                 }
                             }
                         });
@@ -1069,13 +998,44 @@ if (checkoutInput) {
 
 
 
-                //----------fetch member id api process
+                //----------check duplicate phone + fetch member id api process
                 $("input[name='phone']").on("blur", function() {
-                    const phone = $(this).val().trim();
+                    const $phoneField = $(this);
+                    const phone = $phoneField.val().trim();
                     if (phone.length === 10) {
-                        $("#nameLoader").show(); // 🔄 Show loader
+                        let matchedCompanion = false;
+                        $(".acc-phone-input").each(function() {
+                            if ($(this).val().trim() === phone) matchedCompanion = true;
+                        });
+                        if (matchedCompanion) {
+                            isAlertOpen = true;
+                            Swal.fire("Duplicate Mobile!", `मोबाइल नंबर ${phone} साथी सदस्य के रूप में इसी फॉर्म में पहले से दर्ज है।`, "error").then(() => {
+                                $phoneField.val("").trigger("input");
+                                setTimeout(() => { isAlertOpen = false; }, 10);
+                            });
+                            return;
+                        }
+
                         $.ajax({
-                            url: "https://apiv1.sadhumargi.com/api/fetch-profiles"
+                            url: "/check-duplicate-phone",
+                            type: "POST",
+                            data: {
+                                phone: phone,
+                                event_id: $("input[name='event_id']").val()
+                            },
+                            success: function(dupRes) {
+                                if (dupRes.exists) {
+                                    isAlertOpen = true;
+                                    Swal.fire("Duplicate Mobile!", dupRes.message || "यह मोबाइल नंबर इस इवेंट में पहले से पंजीकृत है!", "error").then(() => {
+                                        $phoneField.val("").trigger("input");
+                                        setTimeout(() => { isAlertOpen = false; }, 10);
+                                    });
+                                    return;
+                                }
+
+                                $("#nameLoader").show(); // 🔄 Show loader
+                                $.ajax({
+                                    url: "https://apiv1.sadhumargi.com/api/fetch-profiles"
                             , method: "POST"
                             , headers: {
                                 "Authorization": "Bearer vPW6doIdkAdf"
@@ -1134,6 +1094,8 @@ if (checkoutInput) {
                             },
                             complete: function() {
                                 $("#nameLoader").hide(); // ✅ Always hide loader at end
+                            }
+                        });
                             }
                         });
                     }
