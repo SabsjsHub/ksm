@@ -2,13 +2,16 @@
 
 use App\Models\Event;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
     public function up(): void
     {
         if (Event::count() === 0) {
-            Event::create(Event::defaultTemplateAttributes());
+            $columns = array_flip(Schema::getColumnListing('events'));
+            $attrs = array_intersect_key(Event::defaultTemplateAttributes(), $columns);
+            Event::create($attrs);
         }
     }
 

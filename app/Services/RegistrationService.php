@@ -140,13 +140,6 @@ class RegistrationService
 
         $form = Form::create($payload);
 
-        if ($attendanceStatus === 'COMING' || $filledBy === 'SELF') {
-            $customBookingId = 100 + $form->id;
-            $date = now()->format('d-m-Y');
-            $message = "JJ, JGR Booking ID: $customBookingId  Date: $date Your registration has been successfully completed. SABSJS";
-            $this->sendSms($form->phone, $message);
-        }
-
         return [
             'ok' => true,
             'status' => 201,
