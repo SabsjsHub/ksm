@@ -140,13 +140,15 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    rowsContainer?.addEventListener('focusout', function (e) {
-        if (!e.target.classList.contains('acc-phone-input')) return;
-        const input = e.target;
+    function validateCompanionPhoneInput(input, checkLengthOnBlur) {
         const phone = input.value.trim();
-        if (!phone) return; // Mobile number is optional
+        if (!phone) {
+            input.dataset.lastCheckedPhone = '';
+            return;
+        }
 
         const alertError = (msg) => {
+            input.dataset.lastCheckedPhone = '';
             if (window.Swal) {
                 Swal.fire('Duplicate / Invalid Mobile!', msg, 'error').then(() => { input.value = ''; });
             } else {
@@ -156,7 +158,13 @@ document.addEventListener('DOMContentLoaded', function () {
         };
 
         if (phone.length !== 10) {
-            alertError('यदि मोबाइल नंबर दर्ज कर रहे हैं तो कृपया 10 अंकों का नंबर लिखें या इसे खाली छोड़ दें।');
+            if (checkLengthOnBlur) {
+                alertError('यदि मोबाइल नंबर दर्ज कर रहे हैं तो कृपया 10 अंकों का नंबर लिखें या इसे खाली छोड़ दें।');
+            }
+            return;
+        }
+
+        if (input.dataset.lastCheckedPhone === phone) {
             return;
         }
 
@@ -178,6 +186,7 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
+        input.dataset.lastCheckedPhone = phone;
         const eventId = formEl?.querySelector('input[name="event_id"]')?.value || '';
         fetch('/check-duplicate-phone', {
             method: 'POST',
@@ -191,10 +200,38 @@ document.addEventListener('DOMContentLoaded', function () {
         .then(r => r.json())
         .then(data => {
             if (data.exists) {
-                alertError(data.message || `मोबाइल नंबर ${phone} इस इवेंट में पहले से पंजीकृत है!`);
+                if (data.already_registered_info && typeof window.showAlreadyRegisteredDetails === 'function') {
+                    input.dataset.lastCheckedPhone = '';
+                    window.showAlreadyRegisteredDetails(data.already_registered_info, $(input));
+                } else if (data.already_registered_info) {
+                    const i = data.already_registered_info;
+                    alertError(`${i.headline || 'यह मोबाइल नंबर पहले से पंजीकृत है!'} (${i.name || ''}) — ${i.edit_notice || 'एडिट करने के लिए कार्यालय पर संपर्क करें।'}`);
+                } else {
+                    alertError(data.message || `मोबाइल नंबर ${phone} इस इवेंट में पहले से पंजीकृत है!`);
+                }
             }
         })
-        .catch(() => {});
+        .catch(() => {
+            input.dataset.lastCheckedPhone = '';
+        });
+    }
+
+    rowsContainer?.addEventListener('input', function (e) {
+        if (!e.target.classList.contains('acc-phone-input')) return;
+        const digits = e.target.value.replace(/\D/g, '').slice(0, 10);
+        if (e.target.value !== digits) {
+            e.target.value = digits;
+        }
+        if (digits.length < 10) {
+            e.target.dataset.lastCheckedPhone = '';
+            return;
+        }
+        validateCompanionPhoneInput(e.target, false);
+    });
+
+    rowsContainer?.addEventListener('focusout', function (e) {
+        if (!e.target.classList.contains('acc-phone-input')) return;
+        validateCompanionPhoneInput(e.target, true);
     });
 
     window.setAccompanyingSectionVisible = function (visible) {

@@ -470,51 +470,95 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var editPhoneEl = document.getElementById('edit_phone');
     var editPhoneWarn = document.getElementById('editPhoneWarning');
-    if (editPhoneEl) {
-        editPhoneEl.addEventListener('blur', async function () {
-            var val = this.value.trim();
-            editPhoneWarn.classList.add('d-none');
-            if (/^\d{10}$/.test(val)) {
-                try {
-                    var data = await checkPhoneDuplicate(val);
-                    if (data.exists) {
-                        editPhoneWarn.textContent = data.message || 'यह मोबाइल नंबर इस इवेंट में किसी अन्य रजिस्ट्रेशन में मौजूद है।';
-                        editPhoneWarn.classList.remove('d-none');
-                        Swal.fire('Duplicate Mobile!', editPhoneWarn.textContent, 'error');
-                    }
-                } catch (e) {}
+    var lastCheckedEditPhone = editPhoneEl ? editPhoneEl.value.trim() : '';
+
+    async function runEditMainPhoneCheck(val) {
+        if (!/^\d{10}$/.test(val) || val === lastCheckedEditPhone) return;
+        lastCheckedEditPhone = val;
+        editPhoneWarn.classList.add('d-none');
+        try {
+            var data = await checkPhoneDuplicate(val);
+            if (data.exists) {
+                lastCheckedEditPhone = '';
+                editPhoneWarn.textContent = data.message || 'यह मोबाइल नंबर इस इवेंट में किसी अन्य रजिस्ट्रेशन में मौजूद है।';
+                editPhoneWarn.classList.remove('d-none');
+                Swal.fire('Duplicate Mobile!', editPhoneWarn.textContent, 'error');
             }
+        } catch (e) {
+            lastCheckedEditPhone = '';
+        }
+    }
+
+    if (editPhoneEl) {
+        editPhoneEl.addEventListener('input', function () {
+            var digits = this.value.replace(/\D/g, '').slice(0, 10);
+            if (this.value !== digits) this.value = digits;
+            editPhoneWarn.classList.add('d-none');
+            if (digits.length < 10) {
+                lastCheckedEditPhone = '';
+                return;
+            }
+            runEditMainPhoneCheck(digits);
+        });
+        editPhoneEl.addEventListener('blur', function () {
+            runEditMainPhoneCheck(this.value.trim());
         });
     }
 
-    container.addEventListener('focusout', async function (e) {
-        if (!e.target.classList.contains('acc-phone-input')) return;
-        var val = e.target.value.trim();
-        if (!val) return;
-        if (!/^\d{10}$/.test(val)) {
-            Swal.fire('गलत मोबाइल नंबर', 'साथ आने वाले सदस्य का मोबाइल नंबर 10 अंकों का होना चाहिए।', 'warning');
+    async function runEditCompanionCheck(target, checkLengthOnBlur) {
+        var val = target.value.trim();
+        if (!val) {
+            target.dataset.lastCheckedPhone = '';
             return;
         }
-        // Check within current form first
+        if (!/^\d{10}$/.test(val)) {
+            if (checkLengthOnBlur) {
+                Swal.fire('गलत मोबाइल नंबर', 'साथ आने वाले सदस्य का मोबाइल नंबर 10 अंकों का होना चाहिए।', 'warning');
+            }
+            return;
+        }
+        if (target.dataset.lastCheckedPhone === val) return;
+
         var phones = [];
-        if (/^\d{10}$/.test(editPhoneEl.value.trim())) phones.push(editPhoneEl.value.trim());
+        if (editPhoneEl && /^\d{10}$/.test(editPhoneEl.value.trim())) phones.push(editPhoneEl.value.trim());
         container.querySelectorAll('.acc-phone-input').forEach(function (inp) {
-            if (inp !== e.target && /^\d{10}$/.test(inp.value.trim())) {
+            if (inp !== target && /^\d{10}$/.test(inp.value.trim())) {
                 phones.push(inp.value.trim());
             }
         });
         if (phones.includes(val)) {
+            target.dataset.lastCheckedPhone = '';
             Swal.fire('Duplicate Mobile!', 'यह मोबाइल नंबर मुख्य सदस्य या किसी अन्य साथी के साथ डुप्लिकेट है।', 'error');
-            e.target.value = '';
+            target.value = '';
             return;
         }
+        target.dataset.lastCheckedPhone = val;
         try {
             var data = await checkPhoneDuplicate(val);
             if (data.exists) {
+                target.dataset.lastCheckedPhone = '';
                 Swal.fire('Duplicate Mobile!', data.message || 'यह मोबाइल नंबर इस इवेंट में पहले से पंजीकृत है।', 'error');
-                e.target.value = '';
+                target.value = '';
             }
-        } catch (err) {}
+        } catch (err) {
+            target.dataset.lastCheckedPhone = '';
+        }
+    }
+
+    container.addEventListener('input', function (e) {
+        if (!e.target.classList.contains('acc-phone-input')) return;
+        var digits = e.target.value.replace(/\D/g, '').slice(0, 10);
+        if (e.target.value !== digits) e.target.value = digits;
+        if (digits.length < 10) {
+            e.target.dataset.lastCheckedPhone = '';
+            return;
+        }
+        runEditCompanionCheck(e.target, false);
+    });
+
+    container.addEventListener('focusout', function (e) {
+        if (!e.target.classList.contains('acc-phone-input')) return;
+        runEditCompanionCheck(e.target, true);
     });
 });
 </script>

@@ -523,10 +523,12 @@ $(document).ready(function () {
     });
 
     // Check duplicate phone + Phone lookup -> MID profiles
-    $('#oc_phone').on('blur', function () {
-        const $phoneField = $(this);
-        const phone = $phoneField.val().trim();
-        if (phone.length !== 10) return;
+    let lastCheckedOcPhone = '';
+    let isCheckingOcPhone = false;
+
+    function runOcPhoneDuplicateAndLookup($phoneField, phone) {
+        if (phone.length !== 10 || !/^\d{10}$/.test(phone)) return;
+        if (phone === lastCheckedOcPhone || isCheckingOcPhone) return;
 
         let matchedCompanion = false;
         $('.acc-phone-input').each(function () {
@@ -534,10 +536,14 @@ $(document).ready(function () {
         });
         if (matchedCompanion) {
             Swal.fire('Duplicate Mobile!', `मोबाइल नंबर ${phone} साथी सदस्य के रूप में इसी फॉर्म में पहले से दर्ज है।`, 'error').then(() => {
+                lastCheckedOcPhone = '';
                 $phoneField.val('');
             });
             return;
         }
+
+        isCheckingOcPhone = true;
+        lastCheckedOcPhone = phone;
 
         $.ajax({
             url: '/check-duplicate-phone',
@@ -548,7 +554,9 @@ $(document).ready(function () {
                 event_id: $("input[name='event_id']").val()
             },
             success: function (dupRes) {
+                isCheckingOcPhone = false;
                 if (dupRes.exists) {
+                    lastCheckedOcPhone = '';
                     if (dupRes.edit_url && dupRes.existing_summary) {
                         var s = dupRes.existing_summary;
                         var statusMap = {
@@ -630,8 +638,32 @@ $(document).ready(function () {
                         $('#oc_nameLoader').hide();
                     }
                 });
+            },
+            error: function () {
+                isCheckingOcPhone = false;
             }
         });
+    }
+
+    $('#oc_phone').on('input', function () {
+        const $phoneField = $(this);
+        const digits = $phoneField.val().replace(/\D/g, '').slice(0, 10);
+        if ($phoneField.val() !== digits) {
+            $phoneField.val(digits);
+        }
+        if (digits.length < 10) {
+            lastCheckedOcPhone = '';
+            return;
+        }
+        runOcPhoneDuplicateAndLookup($phoneField, digits);
+    });
+
+    $('#oc_phone').on('blur', function () {
+        const $phoneField = $(this);
+        const phone = $phoneField.val().trim();
+        if (phone.length === 10) {
+            runOcPhoneDuplicateAndLookup($phoneField, phone);
+        }
     });
 
     // Submit calling form

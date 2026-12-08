@@ -202,10 +202,23 @@ public function store(Request $request, RegistrationService $registrationService
             'data' => $result['data'] ?? null,
         ], $result['status']);
     } catch (ValidationException $ve) {
-        return response()->json([
+        $errorPayload = [
             'message' => collect($ve->errors())->flatten()->first() ?: 'Validation failed.',
             'errors' => $ve->errors(),
-        ], 422);
+        ];
+
+        if (array_key_exists('phone', $ve->errors())) {
+            $eventId = $request->filled('event_id')
+                ? (int) $request->input('event_id')
+                : Event::getActiveEvent()?->id;
+            $phone = trim((string) $request->input('phone', ''));
+            $match = $phone !== '' ? $registrationService->findMatchingFormByPhoneInEvent($eventId, $phone) : null;
+            if ($match) {
+                $errorPayload['already_registered_info'] = $this->buildPublicRegistrationSummary($match, $phone);
+            }
+        }
+
+        return response()->json($errorPayload, 422);
     } catch (Exception $e) {
         Log::error('Form Submission Error: ' . $e->getMessage());
 
@@ -265,26 +278,81 @@ public function store(Request $request, RegistrationService $registrationService
                 : null,
         ];
 
-        // Only expose existing record edit info to authenticated admin/staff (never on public /form)
-        if ($exists && Auth::check()) {
+        if ($exists) {
             $match = $registrationService->findMatchingFormByPhoneInEvent($eventId, $phone);
-            if ($match && Auth::user()->canEditForm($match)) {
-                $response['existing_form_id'] = $match->id;
-                $response['edit_url'] = route('forms.edit', ['id' => $match->id, 'from_calling' => 1]);
-                $response['existing_summary'] = [
-                    'id' => $match->id,
-                    'name' => $match->name,
-                    'phone' => $match->phone,
-                    'department' => $match->department,
-                    'attendance_status' => $match->resolvedAttendanceStatus(),
-                    'filled_by' => $match->filled_by ?? 'SELF',
-                    'called_already_registered' => (bool) $match->called_already_registered,
-                    'already_registered_called_by' => $match->already_registered_called_by,
-                ];
+            if ($match) {
+                $response['already_registered_info'] = $this->buildPublicRegistrationSummary($match, $phone);
+                if (($match->filled_by ?? 'SELF') === 'OFFICE_STAFF') {
+                    $response['message'] = "मोबाइल नंबर {$phone} की एंट्री कार्यालय द्वारा कॉलिंग के माध्यम से पहले ही की जा चुकी है!";
+                }
+
+                // Only expose admin edit link/summary to authenticated staff who can edit
+                if (Auth::check() && Auth::user()->canEditForm($match)) {
+                    $response['existing_form_id'] = $match->id;
+                    $response['edit_url'] = route('forms.edit', ['id' => $match->id, 'from_calling' => 1]);
+                    $response['existing_summary'] = [
+                        'id' => $match->id,
+                        'name' => $match->name,
+                        'phone' => $match->phone,
+                        'department' => $match->department,
+                        'attendance_status' => $match->resolvedAttendanceStatus(),
+                        'filled_by' => $match->filled_by ?? 'SELF',
+                        'called_already_registered' => (bool) $match->called_already_registered,
+                        'already_registered_called_by' => $match->already_registered_called_by,
+                    ];
+                }
             }
         }
 
         return response()->json($response);
+    }
+
+    /**
+     * Build a safe, non-sensitive summary of an existing registration for on-screen display.
+     */
+    private function buildPublicRegistrationSummary(Form $match, string $searchedPhone = ''): array
+    {
+        $status = $match->resolvedAttendanceStatus();
+        $statusLabels = [
+            'COMING' => 'हाँ, आ रहे हैं (Coming)',
+            'NOT_COMING' => 'नहीं आ रहे हैं (Not Coming)',
+            'NOT_SURE' => 'निश्चित नहीं है (Not Sure)',
+            'CALL_NOT_RECEIVED' => 'कॉल रिसीव नहीं हुआ (Call Not Received)',
+        ];
+
+        $isOfficeEntry = ($match->filled_by ?? 'SELF') === 'OFFICE_STAFF';
+        $departmentLabel = $match->department
+            ? (User::ALL_DEPARTMENTS[$match->department] ?? $match->department)
+            : null;
+
+        return [
+            'filled_by' => $match->filled_by ?? 'SELF',
+            'is_office_entry' => $isOfficeEntry,
+            'matched_as' => ($searchedPhone !== '' && $match->phone !== $searchedPhone) ? 'companion' : 'main',
+            'headline' => $isOfficeEntry
+                ? 'कार्यालय कॉलिंग द्वारा आपकी एंट्री पहले से हो चुकी है!'
+                : 'आपकी एंट्री इस इवेंट में पहले से हो चुकी है!',
+            'edit_notice' => 'यदि विवरण में कोई बदलाव (Edit) करना है, तो एडिट करने के लिए कार्यालय पर संपर्क करें।',
+            'name' => $match->name,
+            'father_name' => $match->father_name,
+            'phone' => $match->phone,
+            'mid' => $match->mid,
+            'department' => $departmentLabel,
+            'post' => $match->post,
+            'attendance_status' => $status,
+            'attendance_label' => $statusLabels[$status] ?? $status,
+            'non_attendance_reason' => $match->non_attendance_reason,
+            'stay_arrangement' => $match->stay_arrangement,
+            'travel_type' => $match->travel_type,
+            'train_number' => $match->train_number,
+            'return_train_number' => $match->return_train_number,
+            'check_in_date' => $match->check_in_date ? \Carbon\Carbon::parse($match->check_in_date)->format('d-m-Y') : null,
+            'check_out_date' => $match->check_out_date ? \Carbon\Carbon::parse($match->check_out_date)->format('d-m-Y') : null,
+            'accompanying_count' => (int) ($match->accompanying_count ?? 0),
+            'accompanying_summary' => ((int) ($match->accompanying_count ?? 0)) > 0 ? $match->accompanyingSummary() : null,
+            'remarks' => $match->remarks,
+            'registered_at' => $match->created_at ? $match->created_at->format('d M Y, h:i A') : null,
+        ];
     }
 
     

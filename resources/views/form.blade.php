@@ -284,6 +284,8 @@
                             <label class="form-label">मोबाइल नंबर 10 अंको में <span style="color: red;">*</span> </label>
                             <input type="text" name="phone" class="form-control" maxlength="10" required>
                         </div>
+
+                        <div class="col-12 mb-3" id="alreadyRegisteredBox" style="display: none;"></div>
                         <div class="col-md-3 mb-3">
                             <label class="form-label"> नाम <span style="color: red;">*</span> </label>
                             <input type="text" name="name" class="form-control" required>
@@ -841,8 +843,13 @@ if (checkoutInput) {
                                         }
                                     });
                                 } else {
-                                    const errMsg = xhr.responseJSON?.message || "Submission failed. Try again.";
-                                    Swal.fire("Error!", errMsg, "error");
+                                    const info = xhr.responseJSON?.already_registered_info;
+                                    if (info) {
+                                        showAlreadyRegisteredDetails(info);
+                                    } else {
+                                        const errMsg = xhr.responseJSON?.message || "Submission failed. Try again.";
+                                        Swal.fire("Error!", errMsg, "error");
+                                    }
                                 }
                             }
                         });
@@ -998,111 +1005,234 @@ if (checkoutInput) {
 
 
 
-                //----------check duplicate phone + fetch member id api process
-                $("input[name='phone']").on("blur", function() {
-                    const $phoneField = $(this);
-                    const phone = $phoneField.val().trim();
-                    if (phone.length === 10) {
-                        let matchedCompanion = false;
-                        $(".acc-phone-input").each(function() {
-                            if ($(this).val().trim() === phone) matchedCompanion = true;
-                        });
-                        if (matchedCompanion) {
-                            isAlertOpen = true;
-                            Swal.fire("Duplicate Mobile!", `मोबाइल नंबर ${phone} साथी सदस्य के रूप में इसी फॉर्म में पहले से दर्ज है।`, "error").then(() => {
-                                $phoneField.val("").trigger("input");
-                                setTimeout(() => { isAlertOpen = false; }, 10);
-                            });
-                            return;
-                        }
+                function escapeHtmlSafe(val) {
+                    return String(val ?? '').replace(/[&<>"']/g, function(ch) {
+                        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch];
+                    });
+                }
 
-                        $.ajax({
-                            url: "/check-duplicate-phone",
-                            type: "POST",
-                            data: {
-                                phone: phone,
-                                event_id: $("input[name='event_id']").val()
-                            },
-                            success: function(dupRes) {
-                                if (dupRes.exists) {
+                function buildAlreadyRegisteredHtml(info) {
+                    const row = function(label, value) {
+                        if (value === null || value === undefined || String(value).trim() === '') return '';
+                        return `<tr><th class="text-muted fw-semibold pe-3 py-1" style="width:38%;vertical-align:top;">${escapeHtmlSafe(label)}</th><td class="py-1 fw-medium text-dark">${escapeHtmlSafe(value)}</td></tr>`;
+                    };
+
+                    const badgeText = info.is_office_entry
+                        ? '📞 कार्यालय कॉलिंग द्वारा एंट्री दर्ज है'
+                        : '✅ पहले से पंजीकृत (Already Registered)';
+
+                    let tableRows = '';
+                    tableRows += row('नाम (Name)', info.name);
+                    tableRows += row('पिता / पति का नाम', info.father_name);
+                    tableRows += row('मोबाइल नंबर', info.phone);
+                    if (info.matched_as === 'companion') {
+                        tableRows += row('नोट', 'आपका नंबर ऊपर दिए गए मुख्य सदस्य के साथ जुड़े साथी सदस्य के रूप में पंजीकृत है।');
+                    }
+                    tableRows += row('MID', info.mid);
+                    tableRows += row('संघ (Department)', info.department);
+                    tableRows += row('पद (Post)', info.post);
+                    tableRows += row('उपस्थिति स्थिति', info.attendance_label);
+                    if (info.attendance_status !== 'COMING') {
+                        tableRows += row('कारण', info.non_attendance_reason);
+                    } else {
+                        tableRows += row('आवास व्यवस्था', info.stay_arrangement);
+                        tableRows += row('यात्रा माध्यम', info.travel_type);
+                        tableRows += row('आने वाली ट्रेन नं.', info.train_number);
+                        tableRows += row('वापसी ट्रेन नं.', info.return_train_number);
+                        tableRows += row('आगमन तिथि', info.check_in_date);
+                        tableRows += row('प्रस्थान तिथि', info.check_out_date);
+                        if (Number(info.accompanying_count || 0) > 0) {
+                            tableRows += row('साथ आने वाले सदस्य', `${info.accompanying_count} (${info.accompanying_summary || ''})`);
+                        }
+                    }
+                    tableRows += row('रिमार्क्स', info.remarks);
+                    tableRows += row('एंट्री समय', info.registered_at);
+
+                    const editNotice = info.edit_notice || 'एडिट करने के लिए कार्यालय पर संपर्क करें।';
+
+                    return `
+                        <div class="text-start">
+                            <div class="mb-2">
+                                <span class="badge ${info.is_office_entry ? 'bg-primary' : 'bg-success'} px-2 py-1">${escapeHtmlSafe(badgeText)}</span>
+                            </div>
+                            <table class="table table-sm table-bordered mb-2 bg-white" style="font-size: 0.9rem;">
+                                <tbody>${tableRows}</tbody>
+                            </table>
+                            <div class="alert alert-warning mb-0 py-2 px-3 fw-semibold small" style="border-left: 4px solid #d97706;">
+                                <i class="fas fa-info-circle me-1"></i> ${escapeHtmlSafe(editNotice)}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                function showAlreadyRegisteredDetails(info, $phoneField) {
+                    const detailsHtml = buildAlreadyRegisteredHtml(info);
+                    const $box = $("#alreadyRegisteredBox");
+
+                    $box.html(`
+                        <div class="card border-warning shadow-sm" style="background: #fffbeb;">
+                            <div class="card-header bg-warning bg-opacity-25 d-flex justify-content-between align-items-center py-2">
+                                <span class="fw-bold text-dark">
+                                    <i class="fas fa-user-check text-warning me-1"></i>
+                                    ${escapeHtmlSafe(info.headline || 'आपकी एंट्री पहले से हो चुकी है!')}
+                                </span>
+                                <button type="button" class="btn-close btn-sm" aria-label="Close" onclick="$('#alreadyRegisteredBox').hide().empty();"></button>
+                            </div>
+                            <div class="card-body py-3">
+                                ${detailsHtml}
+                            </div>
+                        </div>
+                    `).show();
+
+                    isAlertOpen = true;
+                    Swal.fire({
+                        icon: "info",
+                        title: info.headline || "एंट्री पहले से हो चुकी है!",
+                        html: detailsHtml,
+                        width: 600,
+                        confirmButtonText: "ठीक है",
+                        confirmButtonColor: "#1a73e8"
+                    }).then(() => {
+                        if ($phoneField && $phoneField.length) {
+                            $phoneField.val("").trigger("input");
+                        }
+                        setTimeout(() => { isAlertOpen = false; }, 10);
+                    });
+                }
+
+                //----------check duplicate phone + fetch member id api process
+                let lastCheckedMainPhone = "";
+                let isCheckingMainPhone = false;
+
+                function runMainPhoneDuplicateAndLookup($phoneField, phone) {
+                    if (phone.length !== 10 || !/^\d{10}$/.test(phone)) return;
+                    if (phone === lastCheckedMainPhone || isCheckingMainPhone) return;
+
+                    let matchedCompanion = false;
+                    $(".acc-phone-input").each(function() {
+                        if ($(this).val().trim() === phone) matchedCompanion = true;
+                    });
+                    if (matchedCompanion) {
+                        isAlertOpen = true;
+                        Swal.fire("Duplicate Mobile!", `मोबाइल नंबर ${phone} साथी सदस्य के रूप में इसी फॉर्म में पहले से दर्ज है।`, "error").then(() => {
+                            lastCheckedMainPhone = "";
+                            $phoneField.val("").trigger("input");
+                            setTimeout(() => { isAlertOpen = false; }, 10);
+                        });
+                        return;
+                    }
+
+                    isCheckingMainPhone = true;
+                    lastCheckedMainPhone = phone;
+
+                    $.ajax({
+                        url: "/check-duplicate-phone",
+                        type: "POST",
+                        data: {
+                            phone: phone,
+                            event_id: $("input[name='event_id']").val()
+                        },
+                        success: function(dupRes) {
+                            isCheckingMainPhone = false;
+                            if (dupRes.exists) {
+                                lastCheckedMainPhone = "";
+                                if (dupRes.already_registered_info) {
+                                    showAlreadyRegisteredDetails(dupRes.already_registered_info, $phoneField);
+                                } else {
                                     isAlertOpen = true;
                                     Swal.fire("Duplicate Mobile!", dupRes.message || "यह मोबाइल नंबर इस इवेंट में पहले से पंजीकृत है!", "error").then(() => {
                                         $phoneField.val("").trigger("input");
                                         setTimeout(() => { isAlertOpen = false; }, 10);
                                     });
-                                    return;
                                 }
-
-                                $("#nameLoader").show(); // 🔄 Show loader
-                                $.ajax({
-                                    url: "https://apiv1.sadhumargi.com/api/fetch-profiles"
-                            , method: "POST"
-                            , headers: {
-                                "Authorization": "Bearer vPW6doIdkAdf"
-                                , "Accept": "application/json"
+                                return;
                             }
-                            , data: {
-                                mobile_number: phone
-                            }
-                            , success: function(response) {
-                                if (response.profiles && response.profiles.length > 0) {
-                                    const firstProfile = response.profiles[0];
-                                    // 🔍 DEBUG: Console me API response dekho
-                                    console.log('API Profile Response:', firstProfile);
 
-                                    // 🔹 Autocomplete Name + MID
-                                    let nameSuggestions = response.profiles.map(profile => {
-                                        return {
-                                            label: `${profile.first_name} ${profile.last_name}`
-                                            , value: `${profile.first_name} ${profile.last_name}`
-                                            , member_id: profile.member_id
-                                            , father_name: profile.father_name || profile.fathers_name || profile.guardian_name || ''
-                                        };
-                                    });
+                            $("#nameLoader").show(); // 🔄 Show loader
+                            $.ajax({
+                                url: "https://apiv1.sadhumargi.com/api/fetch-profiles"
+                        , method: "POST"
+                        , headers: {
+                            "Authorization": "Bearer vPW6doIdkAdf"
+                            , "Accept": "application/json"
+                        }
+                        , data: {
+                            mobile_number: phone
+                        }
+                        , success: function(response) {
+                            if (response.profiles && response.profiles.length > 0) {
+                                const firstProfile = response.profiles[0];
+                                // 🔍 DEBUG: Console me API response dekho
+                                console.log('API Profile Response:', firstProfile);
 
-                                    const nameInput = $("input[name='name']");
-                                    nameInput.autocomplete({
-                                        source: nameSuggestions
-                                        , minLength: 0
-                                        , delay: 0
-                                        , select: function(event, ui) {
-                                            $("#member_id_field").val(ui.item.member_id);
-                                            // ✅ Father name update when selection changes
-                                            if (ui.item.father_name) {
-                                                $("#father_name_field").val(ui.item.father_name.toUpperCase());
-                                            }
+                                // 🔹 Autocomplete Name + MID
+                                let nameSuggestions = response.profiles.map(profile => {
+                                    return {
+                                        label: `${profile.first_name} ${profile.last_name}`
+                                        , value: `${profile.first_name} ${profile.last_name}`
+                                        , member_id: profile.member_id
+                                        , father_name: profile.father_name || profile.fathers_name || profile.guardian_name || ''
+                                    };
+                                });
+
+                                const nameInput = $("input[name='name']");
+                                nameInput.autocomplete({
+                                    source: nameSuggestions
+                                    , minLength: 0
+                                    , delay: 0
+                                    , select: function(event, ui) {
+                                        $("#member_id_field").val(ui.item.member_id);
+                                        // ✅ Father name update when selection changes
+                                        if (ui.item.father_name) {
+                                            $("#father_name_field").val(ui.item.father_name.toUpperCase());
                                         }
-                                    }).focus().autocomplete("search", "");
-
-                                    // 🔹 Set father_name from first profile (default)
-                                    const fatherNameFromApi = firstProfile.father_name || firstProfile.fathers_name || firstProfile.guardian_name || '';
-                                    $("#father_name_field").val(fatherNameFromApi ? fatherNameFromApi.toUpperCase() : '');
-
-                                    // 🔹 Set city from profile
-                                    if (firstProfile.city) {
-                                        $("select[name='city'] option").filter(function() {
-                                            return $(this).text().trim() === firstProfile.city.trim();
-                                        }).prop("selected", true).trigger("change");
                                     }
+                                }).focus().autocomplete("search", "");
 
-                                } else {
-                                    Swal.fire("Oops!", "कोई प्रोफ़ाइल नहीं मिली!", "info");
+                                // 🔹 Set father_name from first profile (default)
+                                const fatherNameFromApi = firstProfile.father_name || firstProfile.fathers_name || firstProfile.guardian_name || '';
+                                $("#father_name_field").val(fatherNameFromApi ? fatherNameFromApi.toUpperCase() : '');
+
+                                // 🔹 Set city from profile
+                                if (firstProfile.city) {
+                                    $("select[name='city'] option").filter(function() {
+                                        return $(this).text().trim() === firstProfile.city.trim();
+                                    }).prop("selected", true).trigger("change");
                                 }
+
+                            } else {
+                                Swal.fire("Oops!", "कोई प्रोफ़ाइल नहीं मिली!", "info");
                             }
-                            , error: function() {
-                                Swal.fire("Error!", "आपके द्वारा दर्ज मोबाइल नंबर से MID का डाटा प्राप्त नहीं हो रहा है।  यदि कोई अन्य नंबर है तो उससे पुनः प्रयास करे।  !!!धन्यवाद!!! ", "error");
-                            },
-                            complete: function() {
-                                $("#nameLoader").hide(); // ✅ Always hide loader at end
-                            }
-                        });
-                            }
-                        });
+                        }
+                        , error: function() {
+                            Swal.fire("Error!", "आपके द्वारा दर्ज मोबाइल नंबर से MID का डाटा प्राप्त नहीं हो रहा है।  यदि कोई अन्य नंबर है तो उससे पुनः प्रयास करे।  !!!धन्यवाद!!! ", "error");
+                        },
+                        complete: function() {
+                            $("#nameLoader").hide(); // ✅ Always hide loader at end
+                        }
+                    });
+                        },
+                        error: function() {
+                            isCheckingMainPhone = false;
+                        }
+                    });
+                }
+
+                $("input[name='phone']").on("blur", function() {
+                    const $phoneField = $(this);
+                    const phone = $phoneField.val().trim();
+                    if (phone.length === 10) {
+                        runMainPhoneDuplicateAndLookup($phoneField, phone);
                     }
                 });
 
-
                 $("input[name='phone']").on("input", function() {
+                    const $phoneField = $(this);
+                    const digits = $phoneField.val().replace(/\D/g, '').slice(0, 10);
+                    if ($phoneField.val() !== digits) {
+                        $phoneField.val(digits);
+                    }
+
                     $("input[name='name']").val("");
                     $("#father_name_field").val("");
                     $("#member_id_field").val("");
@@ -1113,6 +1243,13 @@ if (checkoutInput) {
                     // 🔄 Optionally reset state and aanchal dropdowns too
                     $("select[name='state']").html('<option value="">Select State</option>');
                     $("select[name='aanchal']").html('<option value="">Select Aanchal</option>');
+
+                    if (digits.length < 10) {
+                        lastCheckedMainPhone = "";
+                        $("#alreadyRegisteredBox").hide().empty();
+                        return;
+                    }
+                    runMainPhoneDuplicateAndLookup($phoneField, digits);
                 });
 
 
