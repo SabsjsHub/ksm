@@ -722,18 +722,27 @@ if (checkInInput) {
     checkInInput.setAttribute("min", MIN_EVENT_DATE);
     checkInInput.setAttribute("max", MAX_EVENT_DATE);
 
-    ["change", "blur", "input"].forEach(eventType => {
-        checkInInput.addEventListener(eventType, function () {
-            if (!this.value) return;
-            if (!enforceDateLimits(this, "आगमन की दिनांक")) return;
-
-            if (checkoutInput) {
-                checkoutInput.setAttribute("min", this.value || MIN_EVENT_DATE);
-                if (checkoutInput.value && checkoutInput.value < this.value) {
-                    checkoutInput.value = "";
-                }
+    // Only sync min date silently on change; validate popups only on blur/submit so iOS Safari date picker is never interrupted on tap
+    checkInInput.addEventListener("change", function () {
+        if (!this.value) return;
+        if (this.value >= MIN_EVENT_DATE && this.value <= MAX_EVENT_DATE && checkoutInput) {
+            checkoutInput.setAttribute("min", this.value || MIN_EVENT_DATE);
+            if (checkoutInput.value && checkoutInput.value < this.value) {
+                checkoutInput.value = "";
             }
-        });
+        }
+    });
+
+    checkInInput.addEventListener("blur", function () {
+        if (!this.value) return;
+        if (!enforceDateLimits(this, "आगमन की दिनांक")) return;
+
+        if (checkoutInput) {
+            checkoutInput.setAttribute("min", this.value || MIN_EVENT_DATE);
+            if (checkoutInput.value && checkoutInput.value < this.value) {
+                checkoutInput.value = "";
+            }
+        }
     });
 }
 
@@ -741,23 +750,21 @@ if (checkoutInput) {
     checkoutInput.setAttribute("min", MIN_EVENT_DATE);
     checkoutInput.setAttribute("max", MAX_EVENT_DATE);
 
-    ["change", "blur", "input"].forEach(eventType => {
-        checkoutInput.addEventListener(eventType, function () {
-            if (!this.value) return;
-            if (!enforceDateLimits(this, "प्रस्थान की दिनांक")) return;
+    checkoutInput.addEventListener("blur", function () {
+        if (!this.value) return;
+        if (!enforceDateLimits(this, "प्रस्थान की दिनांक")) return;
 
-            if (checkInInput && checkInInput.value && this.value < checkInInput.value) {
-                Swal.fire({
-                    icon: "error",
-                    title: "अमान्य दिनांक!",
-                    text: "प्रस्थान की तारीख आगमन की तारीख से पहले नहीं हो सकती।",
-                    confirmButtonText: "ठीक है"
-                }).then(() => {
-                    this.value = "";
-                });
+        if (checkInInput && checkInInput.value && this.value < checkInInput.value) {
+            Swal.fire({
+                icon: "error",
+                title: "अमान्य दिनांक!",
+                text: "प्रस्थान की तारीख आगमन की तारीख से पहले नहीं हो सकती।",
+                confirmButtonText: "ठीक है"
+            }).then(() => {
                 this.value = "";
-            }
-        });
+            });
+            this.value = "";
+        }
     });
 }
 
@@ -791,6 +798,24 @@ if (checkoutInput) {
             // ✅ फ़ॉर्म सबमिट इवेंट
             $("#combinedForm").submit(function(e) {
                 e.preventDefault();
+                if (checkInInput && !checkInInput.disabled && checkInInput.value && !enforceDateLimits(checkInInput, "आगमन की दिनांक")) {
+                    return;
+                }
+                if (checkoutInput && !checkoutInput.disabled && checkoutInput.value && !enforceDateLimits(checkoutInput, "प्रस्थान की दिनांक")) {
+                    return;
+                }
+                if (checkInInput && checkoutInput && checkInInput.value && checkoutInput.value && checkoutInput.value < checkInInput.value) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "अमान्य दिनांक!",
+                        text: "प्रस्थान की तारीख आगमन की तारीख से पहले नहीं हो सकती।",
+                        confirmButtonText: "ठीक है"
+                    }).then(() => {
+                        checkoutInput.value = "";
+                    });
+                    checkoutInput.value = "";
+                    return;
+                }
                 Swal.fire({
                     title: "Confirm Submission"
                     , text: "क्या आप सभी जानकारी सही से भर चुके हैं?"

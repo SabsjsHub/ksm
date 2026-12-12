@@ -474,7 +474,7 @@ $(document).ready(function () {
         }
     });
 
-    $('#oc_check_in_date, #oc_check_out_date').on('change', function () {
+    $('#oc_check_in_date, #oc_check_out_date').on('blur', function () {
         const val = $(this).val();
         if (val && (val < MIN_DATE || val > MAX_DATE)) {
             Swal.fire('अमान्य दिनांक!', `दिनांक केवल ${MIN_LABEL} से ${MAX_LABEL} के बीच ही चुनी जा सकती है।`, 'error');
@@ -669,6 +669,12 @@ $(document).ready(function () {
     // Submit calling form
     $('#officeCallingForm').on('submit', function (e) {
         e.preventDefault();
+        const ocIn = $('#oc_check_in_date').val();
+        const ocOut = $('#oc_check_out_date').val();
+        if ((ocIn && (ocIn < MIN_DATE || ocIn > MAX_DATE)) || (ocOut && (ocOut < MIN_DATE || ocOut > MAX_DATE))) {
+            Swal.fire('अमान्य दिनांक!', `दिनांक केवल ${MIN_LABEL} से ${MAX_LABEL} के बीच ही चुनी जा सकती है।`, 'error');
+            return;
+        }
         $.ajax({
             url: "{{ route('admin.calling.store') }}",
             type: 'POST',
